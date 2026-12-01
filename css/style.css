@@ -348,6 +348,13 @@ html.bp-busy button {
   --search-highlight-3: #ff9be3;
   --emphasis-highlight: #26ff7b;
   --emphasis2-highlight: #ff8a4c;
+  /* Footer Top words, by rank — the same five colors, reused (see
+     .top-word-highlight). */
+  --top-word-1: var(--search-highlight);
+  --top-word-2: var(--search-highlight-2);
+  --top-word-3: var(--search-highlight-3);
+  --top-word-4: var(--emphasis-highlight);
+  --top-word-5: var(--emphasis2-highlight);
   /* Chiasm viewer focus color (the "X" part) — deliberately not part of
      the seasonal accent trio, so a chiasm's center reads the same
      regardless of the active color theme. */
@@ -1765,6 +1772,25 @@ footer {
   font-weight: bold;
 }
 
+/* Footer "Top words" toggles: each of the five words has its own color, by
+   rank, so several can be on at once and told apart. There are no spare
+   colors, so these are the five text-highlight colors already in use
+   (--top-word-1…5 in :root); the underline is what marks a word as a top
+   word rather than a highlight/typed-field/emphasis match in that color.
+   An active button (.top-word-btn--N.active) wears the same color. */
+.top-word-highlight {
+  color: var(--tw);
+  text-decoration: underline;
+  text-decoration-color: var(--tw);
+  text-decoration-thickness: 2px;
+  text-underline-offset: 3px;
+}
+.top-word-highlight--1, .top-word-btn--1 { --tw: var(--top-word-1); }
+.top-word-highlight--2, .top-word-btn--2 { --tw: var(--top-word-2); }
+.top-word-highlight--3, .top-word-btn--3 { --tw: var(--top-word-3); }
+.top-word-highlight--4, .top-word-btn--4 { --tw: var(--top-word-4); }
+.top-word-highlight--5, .top-word-btn--5 { --tw: var(--top-word-5); }
+
 /* Where a search/topic-highlight phrase and a label's emphasis phrase
    overlap the same text, js/bible-loader.js's collectNonOverlappingMatches
    splits the shared portion into a span carrying BOTH classes, so it
@@ -2022,6 +2048,29 @@ footer {
   border-top: 1px solid #333;
   font-size: 0.8em;
   color: #9aa0a6;
+}
+/* The label/outline the list belongs to. Negative margins cancel the menu's
+   inline 6px 10px padding so the sticky bar spans it edge to edge. */
+.reference-menu__title {
+  position: sticky;
+  top: 0;
+  z-index: 1;
+  margin: -6px -10px 6px;
+  padding: 7px 10px 6px;
+  background: #23272a;
+  border-bottom: 1px solid #333;
+  font-weight: 600;
+  line-height: 1.3;
+}
+.reference-menu__title-ref {
+  margin-left: 0.6em;
+  font-size: 0.85em;
+  font-weight: 400;
+  color: #9aa0a6;
+  white-space: nowrap;
+}
+.reference-menu__title + .reference-menu-group {
+  margin-top: 0;
 }
 .reference-menu__hint--top {
   margin: 0 0 6px;
@@ -2423,10 +2472,11 @@ footer {
   border-color: var(--gold-accent);
 }
 .top-word-btn.active {
-  background: var(--accent);
-  color: #fff;
-  border-color: #fff;
-  box-shadow: 0 0 6px var(--accent);
+  background: color-mix(in srgb, var(--tw, var(--gold-accent)) 16%, transparent);
+  color: var(--tw, var(--gold-accent));
+  border-color: var(--tw, var(--gold-accent));
+  text-decoration: underline;
+  text-underline-offset: 3px;
 }
 
 /* Outline/Notes footer toggles — real iOS-style switches instead of a

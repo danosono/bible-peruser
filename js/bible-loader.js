@@ -2007,6 +2007,57 @@ function formatVersesText(resolvedList) {
     .join("\n\n");
 }
 
+// A topic entry's `links` may hold { "explorer": true } in place of a
+// { label, url } pair: a request for a generated link that opens Bible
+// Explorer on this entry's own verses plus its references. The format is
+// Bible Explorer's shared-verse link (its docs/shared-verse-links.md):
+// ?refs=ROM.6.4-5,COL.3.3&from=peruser — USFM book codes, one chapter per
+// item, no title (Explorer shows no text taken from a link). Heading lines
+// in `references` and anything else that is not a reference are skipped; a
+// source passage spanning chapters is left out, since an item cannot.
+const BIBLE_EXPLORER_URL = "https://bible-explorer.gospelgo.org/";
+const BIBLE_EXPLORER_LINK_LABEL = "Open these verses in Bible Explorer";
+
+function buildExplorerRefsUrl(references, sourcePassages) {
+  const items = [];
+  const add = (bookId, chapter, verseStart, verseEnd) => {
+    if (!bookId || !chapter) return;
+    let item = `${bookId}.${chapter}`;
+    if (verseStart) {
+      item += `.${verseStart}`;
+      if (verseEnd && verseEnd > verseStart) item += `-${verseEnd}`;
+    }
+    if (!items.includes(item)) items.push(item);
+  };
+  (sourcePassages || []).forEach((p) => {
+    if (!p || p.startChapter !== p.endChapter) return;
+    add(p.bookId, p.startChapter, p.startVerse, p.endVerse);
+  });
+  (references || []).forEach((ref) => {
+    const d = parseReferenceDetails(ref);
+    if (d) add(d.bookId, d.chapterNum, d.verseStart, d.verseEnd);
+  });
+  if (!items.length) return null;
+  return `${BIBLE_EXPLORER_URL}?refs=${items.join(",")}&from=peruser`;
+}
+
+// Turns `links` into plain { label, url } pairs, generating the URL for any
+// { explorer: true } entry (dropped when nothing in the entry converts).
+function resolveTopicLinks(links, references, compareContext) {
+  if (!Array.isArray(links)) return links;
+  return links
+    .map((link) => {
+      if (!link || !link.explorer) return link;
+      const url = buildExplorerRefsUrl(
+        references,
+        compareContext?.sourcePassages,
+      );
+      if (!url) return null;
+      return { label: link.label || BIBLE_EXPLORER_LINK_LABEL, url };
+    })
+    .filter(Boolean);
+}
+
 function buildVerseListShareUrl(resolvedList, title) {
   const params = new URLSearchParams();
   params.set("refs", resolvedList.map((r) => r.title).join(";"));
@@ -3797,6 +3848,23 @@ function openReferenceMenu(
 
   const compareCandidates = (references || []).filter(Boolean);
 
+  // Title: the label/outline this list belongs to, with its own verses
+  // dimmed beside it. Stays at the top while a long list scrolls, so a
+  // reader coming back from several references still sees what they are
+  // about.
+  if (compareContext?.title) {
+    const titleEl = document.createElement("div");
+    titleEl.className = "reference-menu__title";
+    titleEl.textContent = compareContext.title;
+    if (compareContext.verseRef) {
+      const refEl = document.createElement("span");
+      refEl.className = "reference-menu__title-ref";
+      refEl.textContent = compareContext.verseRef;
+      titleEl.appendChild(refEl);
+    }
+    menu.appendChild(titleEl);
+  }
+
   // Optional one-line explanation of what clicking a reference does here,
   // when it isn't the obvious "go to that verse" (Entire Book view).
   if (menuHint && compareCandidates.some(isComparableReference)) {
@@ -4138,6 +4206,7 @@ function decorateTopicButtonWithReferences(
   compareContext,
   menuHint,
 ) {
+  links = resolveTopicLinks(links, references, compareContext);
   const hasRefs = Array.isArray(references) && references.length;
   const hasLinks = Array.isArray(links) && links.length;
   if (!hasRefs && !hasLinks) {
@@ -5108,7 +5177,17 @@ async function loadBibleChapter(
         if (typedHighlights) entries.push(...typedHighlights.entries());
         document.querySelectorAll(".top-word-btn.active").forEach((btn) => {
           const w = btn._topWordPhrase;
-          if (w) entries.push({ phrase: w, className: "search-highlight", scopeVerseKeys: null, wholeWord: true });
+          // Each top word has its own color (--1…--5, by rank) so several can
+          // be on at once and told apart; the underline marks them as top
+          // words, since the colors are borrowed from the other highlights.
+          if (w) {
+            entries.push({
+              phrase: w,
+              className: `top-word-highlight top-word-highlight--${btn._topWordRank}`,
+              scopeVerseKeys: null,
+              wholeWord: true,
+            });
+          }
         });
         const activeLabelBtn = topicBar ? topicBar.querySelector(".topic-label-btn.active") : null;
         if (activeLabelBtn && Array.isArray(activeLabelBtn._emphasisPhrases)) {
@@ -5390,12 +5469,13 @@ async function loadBibleChapter(
           // as the sidebar buttons, via rerenderActiveHighlightsRef — see
           // collectActivePhrases()'s .top-word-btn.active handling above),
           // click again to remove it. Not tied to sticky-highlight mode.
-          topWords.forEach(([w]) => {
+          topWords.forEach(([w], rankIdx) => {
             const wordBtn = document.createElement("button");
             wordBtn.type = "button";
-            wordBtn.className = "top-word-btn";
+            wordBtn.className = `top-word-btn top-word-btn--${rankIdx + 1}`;
             wordBtn.textContent = w;
             wordBtn._topWordPhrase = w;
+            wordBtn._topWordRank = rankIdx + 1;
             wordBtn.onclick = () => {
               wordBtn.classList.toggle("active");
               if (rerenderActiveHighlightsRef) rerenderActiveHighlightsRef();
