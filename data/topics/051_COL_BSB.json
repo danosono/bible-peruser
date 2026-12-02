@@ -360,7 +360,25 @@
       {
         "label": "Christ is your life",
         "verses": ["3-4"],
-        "references": [""],
+        "references": [
+          "Your life is hidden with Christ in God:",
+          "Psalms 17:8",
+          "Psalms 27:5",
+          "Psalms 31:20",
+          "Psalms 62:5-8",
+          "Isaiah 49:2",
+          "John 10:28-29",
+          "Colossians 3:3",
+          "Christ is your life",
+          "John 1:4",
+          "John 7:37-39",
+          "John 11:25-26",
+          "John 14:6",
+          "Galatians 2:20",
+          "Philippians 1:21",
+          "Colossians 3:4",
+          "1 John 5:11-12"
+        ],
         "emphasis": [
           "your life is now hidden with Christ in God",
           "Christ, who is your life"
@@ -369,13 +387,43 @@
       {
         "label": "Appear with Him",
         "verses": ["4"],
-        "references": [""],
+        "references": [
+          "Romans 8:17-18",
+          "Philippians 3:20-21",
+          "1 Thessalonians 4:16-17",
+          "2 Thessalonians 1:10",
+          "Colossians 3:4",
+          "1 Peter 5:4",
+          "1 John 3:2"
+        ],
         "emphasis": ["Appear with Him in glory"]
       },
       {
-        "label": "wrath",
+        "label": "wrath of God",
         "verses": ["6"],
-        "references": [""],
+        "references": [
+          "Wrath coming/revealed",
+          "John 3:36",
+          "Romans 1:18",
+          "Ephesians 2:3",
+          "Ephesians 5:6",
+          "Colossians 3:6",
+          "1 Thessalonians 1:10",
+          "1 Thessalonians 5:9",
+          "Revelation 6:16-17",
+          "Wrath executed in history",
+          "Genesis 6:7",
+          "Genesis 19:24",
+          "Psalm 78:49",
+          "2 Kings 17:18",
+          "Nahum 1:2-3",
+          "Nahum 1:6",
+          "Wrath borne/averted",
+          "Isaiah 53:5",
+          "Romans 5:9",
+          "1 John 2:2",
+          "1 John 4:10"
+        ],
         "emphasis": ["wrath of God"]
       },
       {
