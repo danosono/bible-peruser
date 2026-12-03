@@ -429,7 +429,18 @@
       {
         "label": "you also",
         "verses": ["7"],
-        "references": [""],
+        "references": [
+          "Isaiah 55:7",
+          "Romans 6:19-21",
+          "1 Corinthians 6:9-11",
+          "1 Corinthians 12:2",
+          "Galatians 4:8-9",
+          "Ephesians 2:2-3",
+          "Ephesians 5:8",
+          "Colossians 3:7",
+          "Titus 3:3-5",
+          "1 Peter 4:3-4"
+        ],
         "emphasis": ["you also used to walk in these ways`"]
       },
       {
@@ -483,8 +494,33 @@
       {
         "label": "renewed",
         "verses": ["10"],
-        "references": [""],
-        "note": ["renewed in knowledge in the image of its Creator"]
+        "references": [
+          "Renewed",
+          "Romans 12:2",
+          "2 Corinthians 4:16",
+          "Ephesians 4:23",
+          "Colossians 3:10",
+          "Titus 3:5",
+          "Knowledge",
+          "Colossians 1:9-10",
+          "Colossians 2:2-3",
+          "Image",
+          "Genesis 1:26-27",
+          "Genesis 5:3",
+          "Romans 8:29",
+          "1 Corinthians 15:49",
+          "2 Corinthians 3:18",
+          "Ephesians 4:24",
+          "Philippians 3:10",
+          "New creation",
+          "Isaiah 65:17",
+          "Ezekiel 36:26-27",
+          "2 Corinthians 5:17",
+          "Galatians 6:15",
+          "Ephesians 2:10",
+          "Revelation 21:5"
+        ],
+        "emphasis": ["renewed in knowledge in the image of its Creator"]
       },
       {
         "label": "Christ is all in all",
