@@ -1089,6 +1089,129 @@ html.bp-hide-outlines .bp-outline-hint {
   border: 1px solid var(--gold-accent);
 }
 
+/* The two group labels are controls: "Recent" opens the recent-passages
+   list (js/bp-recent.js) and "Chapter N" is a native select mirroring the
+   sidebar chapter dropdown. Both keep the quiet label look; the selectors
+   are this specific to out-rank the group's arrow-button rules above and
+   in the compact-header media blocks. */
+.bp-header__nav-group .bp-header__nav-label button {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.4em;
+  background: transparent;
+  color: inherit;
+  border: none;
+  padding: 0;
+  font: inherit;
+  cursor: pointer;
+}
+.bp-header__nav-group .bp-header__nav-label button::after {
+  content: "";
+  border: 0.3em solid transparent;
+  border-top-color: currentColor;
+  border-bottom-width: 0;
+  opacity: 0.7;
+}
+.bp-header__nav-group .bp-header__nav-label button:hover:not(:disabled),
+.bp-header__nav-group .bp-header__nav-label button[aria-expanded="true"] {
+  background: transparent;
+  border: none;
+  color: var(--gold-accent);
+}
+/* The browser's own select arrow is hidden and the span draws the same
+   triangle as Recent, over the select's right padding (pointer-events off,
+   so a click on it still opens the list). */
+.bp-header__chapter-label {
+  position: relative;
+  display: inline-flex;
+  align-items: center;
+}
+.bp-header__chapter-label select {
+  appearance: none;
+  -webkit-appearance: none;
+  background: transparent;
+  color: inherit;
+  border: none;
+  border-radius: 4px;
+  padding: 0 1em 0 0;
+  font: inherit;
+  cursor: pointer;
+}
+.bp-header__chapter-label::after {
+  content: "";
+  position: absolute;
+  right: 0;
+  top: 50%;
+  margin-top: -0.15em;
+  border: 0.3em solid transparent;
+  border-top-color: currentColor;
+  border-bottom-width: 0;
+  opacity: 0.7;
+  pointer-events: none;
+}
+.bp-header__chapter-label:hover {
+  color: var(--gold-accent);
+}
+.bp-header__chapter-label select option {
+  background: #23272a;
+  color: var(--text-main);
+}
+.bp-header__nav-label button:focus-visible,
+.bp-header__chapter-label select:focus-visible {
+  outline: 1px solid var(--gold-accent);
+  outline-offset: 3px;
+}
+
+/* Recent-passages list: same layer and surface as the search results. */
+.bp-recent-panel {
+  position: fixed;
+  z-index: 950;
+  display: flex;
+  flex-direction: column;
+  box-sizing: border-box;
+  min-width: 11rem;
+  overflow-y: auto;
+  background: #23272a;
+  color: var(--text-main);
+  border: 1px solid #444;
+  border-radius: 8px;
+  box-shadow: 0 6px 24px #000c;
+}
+.bp-recent__item {
+  display: block;
+  padding: 0.45rem 0.9rem;
+  font-size: 0.9rem;
+  color: var(--text-main);
+  text-decoration: none;
+  border-bottom: 1px solid #2f3336;
+}
+.bp-recent__item:hover,
+.bp-recent__item:focus-visible {
+  background: rgba(255, 255, 255, 0.06);
+  color: var(--gold-accent);
+  outline: none;
+}
+.bp-recent__empty {
+  padding: 0.6rem 0.9rem;
+  font-size: 0.82rem;
+  color: var(--text-secondary);
+  max-width: 14rem;
+}
+.bp-recent__clear {
+  background: transparent;
+  color: var(--text-secondary);
+  border: none;
+  padding: 0.45rem 0.9rem;
+  font-size: 0.78rem;
+  text-align: left;
+  cursor: pointer;
+}
+.bp-recent__clear:hover,
+.bp-recent__clear:focus-visible {
+  color: var(--gold-accent);
+  outline: none;
+}
+
 .bp-header__right {
   display: flex;
   align-items: center;

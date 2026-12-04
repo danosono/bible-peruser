@@ -605,6 +605,7 @@ document.addEventListener("DOMContentLoaded", () => {
     ".bp-diagram-overlay",
     ".bp-rsvp-overlay",
     ".bp-search-panel",
+    ".bp-recent-panel",
     ".bp-compare-overlay",
     ".bp-timeline-overlay",
     ".bp-info-modal",
@@ -1120,8 +1121,14 @@ document.addEventListener("DOMContentLoaded", () => {
 
   // Populate chapter dropdown after chapter loads
   window.updateChapterDropdown = function (bookId, chapterNum, chapterCount) {
-    const dropdown = document.getElementById("chapter-dropdown");
-    if (dropdown) {
+    // The sidebar dropdown and the header's "Chapter N" select are the same
+    // control in two places.
+    const dropdowns = [
+      document.getElementById("chapter-dropdown"),
+      document.getElementById("bp-header-chapter-select"),
+    ];
+    for (const dropdown of dropdowns) {
+      if (!dropdown) continue;
       const inBookMode = window._currentViewMode === "entireBook";
       dropdown.innerHTML = "";
       for (let i = 1; i <= chapterCount; i++) {
@@ -1134,6 +1141,8 @@ document.addEventListener("DOMContentLoaded", () => {
       dropdown.disabled = inBookMode;
       dropdown.onchange = function () {
         if (window._currentViewMode === "entireBook") return;
+        // Hand the arrow keys back to the page shortcuts.
+        dropdown.blur();
         if (window.loadBibleChapter) {
           window.loadBibleChapter(bookId, parseInt(dropdown.value, 10));
         }
@@ -1143,6 +1152,10 @@ document.addEventListener("DOMContentLoaded", () => {
   // Listen for chapter changes to update nav buttons
   window.updateChapterNav = function (bookId, chapterNum, chapterCount) {
     const inBookMode = window._currentViewMode === "entireBook";
+    // Header "Recent" list (js/bp-recent.js) — chapter view only.
+    if (!inBookMode && window.bpRecent) {
+      window.bpRecent.record(bookId, chapterNum);
+    }
     // Sidebar chapter buttons
     const prevBtn = document.getElementById("prev-chapter-btn");
     const nextBtn = document.getElementById("next-chapter-btn");

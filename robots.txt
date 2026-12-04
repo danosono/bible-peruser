@@ -2,3 +2,5 @@ User-agent: *
 Allow: /
 Disallow: /admin.html
 Disallow: /profile.html
+
+Sitemap: https://bible-peruser.gospelgo.org/sitemap.xml
