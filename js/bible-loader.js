@@ -4491,6 +4491,13 @@ const TOPIC_TAG_COLORS = {
 function applyTopicButtonColor(btn, color) {
   const key = typeof color === "string" ? color.trim() : "";
   if (!btn || !key) return;
+  // "glory" is not a grouping color: it is the one set-apart treatment for a
+  // passage that shows the glory of Jesus — an ember glow with a slow
+  // flicker, styled entirely by .topic-btn[data-color="glory"] in style.css.
+  if (key.toLowerCase() === "glory") {
+    btn.dataset.color = "glory";
+    return;
+  }
   btn.dataset.color = key;
   btn.style.setProperty(
     "--topic-tag",

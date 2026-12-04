@@ -1984,6 +1984,106 @@ footer {
 .topic-btn[data-color]:not(.active) {
   color: var(--topic-tag);
 }
+/* `"color": "glory"` — the one set-apart treatment, for a passage that shows
+   the glory of Jesus. Not a grouping color: an ember-dark button with
+   white-gold text and a fire glow. It burns for five seconds when the
+   chapter loads (bp-glory-settle), then settles into a still, dim ember so
+   it does not pull the eye while reading; hovering brings the glow up
+   (still, no animation). Selected behaves exactly the same — it only gains
+   the white outline and whitish text every selected label has. The resting rule below IS the settled
+   state, so reduced-motion readers simply start there. Fixed colors, not
+   seasonally themed. It only works while it stays rare.
+
+   Only this resting rule may set `animation`. A state rule (hover, active)
+   that changes it restarts the burn when the state ends — both were tried
+   and both did exactly that. */
+.topic-btn[data-color="glory"],
+.topic-btn[data-color="glory"]:not(.active) {
+  background: linear-gradient(180deg, #2c1008 0%, #431609 55%, #5e2109 100%);
+  color: #f3dcaa;
+  border: 1px solid #a8572a;
+  font-weight: 700;
+  text-shadow: 0 0 5px rgba(255, 150, 50, 0.35);
+  /* Three shadows (the middle one invisible) so the list has the same shape
+     as the keyframes' and the fade interpolates instead of snapping. */
+  box-shadow:
+    0 0 4px rgba(255, 140, 50, 0.3),
+    0 0 10px rgba(255, 60, 10, 0),
+    inset 0 -4px 8px -4px rgba(255, 130, 40, 0.3);
+  animation: bp-glory-settle 5s ease-in-out 1;
+  transition:
+    filter 0.4s,
+    box-shadow 0.4s,
+    text-shadow 0.4s,
+    color 0.4s,
+    border-color 0.4s;
+}
+/* Selected: the same white outline and whitish text as every other selected
+   label, on the ember background. The :hover variant is listed so the
+   outline stays white under the pointer (the hover rule below would
+   otherwise turn it gold). */
+.topic-btn[data-color="glory"].active,
+.topic-btn[data-color="glory"].active:hover {
+  color: #fffde7;
+  border-color: #fff;
+}
+/* Hover, selected or not: the glow comes up and fades back, still. (While
+   the opening burn is still running it out-ranks these values, which is
+   fine: it is already alight.) */
+.topic-btn[data-color="glory"]:hover {
+  filter: brightness(1.3) saturate(1.2);
+  color: #fffbe8;
+  border-color: #ffd27a;
+  text-shadow:
+    0 0 6px rgba(255, 170, 60, 0.8),
+    0 0 13px rgba(255, 80, 20, 0.55);
+  box-shadow:
+    0 0 7px rgba(255, 190, 90, 0.75),
+    0 0 18px rgba(255, 80, 15, 0.45),
+    inset 0 -7px 11px -4px rgba(255, 170, 60, 0.6);
+}
+/* Burning on arrival, the second flare lower than the first; the missing
+   100% frame is the resting rule above, so it eases into the ember. */
+@keyframes bp-glory-settle {
+  0% {
+    filter: brightness(1.2) saturate(1.15);
+    border-color: #e07a35;
+    text-shadow:
+      0 0 6px rgba(255, 170, 60, 0.7),
+      0 0 12px rgba(255, 80, 20, 0.45);
+    box-shadow:
+      0 0 5px rgba(255, 150, 50, 0.6),
+      0 0 13px rgba(255, 60, 10, 0.35),
+      inset 0 -6px 10px -4px rgba(255, 140, 40, 0.5);
+  }
+  20% {
+    filter: brightness(1.32) saturate(1.2);
+    box-shadow:
+      0 0 8px rgba(255, 195, 95, 0.75),
+      0 0 19px rgba(255, 85, 20, 0.45),
+      inset 0 -7px 11px -4px rgba(255, 175, 65, 0.6);
+  }
+  42% {
+    filter: brightness(1.14) saturate(1.1);
+    box-shadow:
+      0 0 5px rgba(255, 140, 45, 0.5),
+      0 0 11px rgba(255, 55, 10, 0.25),
+      inset 0 -5px 9px -4px rgba(255, 130, 35, 0.42);
+  }
+  62% {
+    filter: brightness(1.2) saturate(1.14);
+    box-shadow:
+      0 0 6px rgba(255, 175, 75, 0.55),
+      0 0 14px rgba(255, 70, 15, 0.28),
+      inset 0 -6px 10px -4px rgba(255, 155, 50, 0.48);
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .topic-btn[data-color="glory"],
+  .topic-btn[data-color="glory"]:not(.active) {
+    animation: none;
+  }
+}
 .topic-btn--with-reference {
   display: inline-flex;
   align-items: center;
