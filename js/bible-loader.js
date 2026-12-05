@@ -4539,12 +4539,20 @@ function resetVerseTextFromCache(verseTextCache) {
   });
 }
 
-const WORD_CHAR_RE = /[a-z0-9']/i;
+// An apostrophe is deliberately NOT a word character: that is what lets a
+// whole-word "god" or "David" light up inside "God’s" / "David’s".
+const WORD_CHAR_RE = /[a-z0-9]/i;
 
-function collectNonOverlappingMatches(lowerText, phraseEntries) {
+// bible.json uses only curly apostrophes and keyboards type straight ones,
+// so both sides are folded to straight before matching (one char for one
+// char, so match offsets still index the original text).
+const CURLY_APOSTROPHE_RE = /[‘’]/g;
+
+function collectNonOverlappingMatches(rawLowerText, phraseEntries) {
   const matches = [];
+  const lowerText = rawLowerText.replace(CURLY_APOSTROPHE_RE, "'");
   phraseEntries.forEach((pe) => {
-    const phrase = (pe.phrase || "").toLowerCase();
+    const phrase = (pe.phrase || "").toLowerCase().replace(CURLY_APOSTROPHE_RE, "'");
     if (!phrase) return;
     let fromIdx = 0;
     while (true) {
@@ -4558,7 +4566,15 @@ function collectNonOverlappingMatches(lowerText, phraseEntries) {
       if (pe.wholeWord) {
         const before = idx > 0 ? lowerText[idx - 1] : "";
         const after = lowerText[idx + phrase.length] || "";
-        if (WORD_CHAR_RE.test(before) || WORD_CHAR_RE.test(after)) continue;
+        // A side is only checked when the phrase itself ends in a word
+        // character there — so the footer's "’s" button (phrase "'s") may
+        // follow a letter, but still must not run on into another one.
+        if (
+          (WORD_CHAR_RE.test(phrase[0]) && WORD_CHAR_RE.test(before)) ||
+          (WORD_CHAR_RE.test(phrase[phrase.length - 1]) && WORD_CHAR_RE.test(after))
+        ) {
+          continue;
+        }
       }
       matches.push({
         start: idx,
@@ -4850,17 +4866,23 @@ async function loadBibleChapter(
       }
     }
     html += `<div class="bible-chapter${columnClass ? " " + columnClass : ""}${fontClass ? " " + fontClass : ""}">`;
+    window._chapterWords = [];
+    window._chapterPossessives = 0;
     for (const verse of chapter.verses) {
       // Store original verse text in a data attribute for safe re-highlighting
       html += `<span class="verse-num" data-verse="${verse.n}" data-verse-key="${chapterNum}:${verse.n}">${verse.n}</span> <span class="verse-text" data-verse="${verse.n}" data-verse-key="${chapterNum}:${verse.n}" data-original="${encodeURIComponent(verse.text)}">${verse.text}</span><br>`;
-      // Collect words for frequency analysis
-      if (!window._chapterWords) window._chapterWords = [];
-      window._chapterWords.push(
-        ...verse.text
-          .split(/[^A-Za-z']+/)
-          .map((w) => w.replace(/^'+|'+$/g, ""))
-          .filter(Boolean),
-      );
+      // Collect words for frequency analysis. The text's apostrophes are all
+      // curly; they are kept inside a word so "don’t" stays one word, and a
+      // trailing ’s is taken off — "God’s" counts as "god" — and tallied
+      // separately for the footer's ’s button.
+      verse.text.split(/[^A-Za-z'‘’]+/).forEach((raw) => {
+        let w = raw.replace(/[‘’]/g, "'").replace(/^'+|'+$/g, "");
+        if (/'s$/i.test(w)) {
+          window._chapterPossessives++;
+          w = w.slice(0, -2);
+        }
+        if (w) window._chapterWords.push(w);
+      });
     }
     html += "</div>";
     main.innerHTML = html;
@@ -5476,28 +5498,52 @@ async function loadBibleChapter(
           // as the sidebar buttons, via rerenderActiveHighlightsRef — see
           // collectActivePhrases()'s .top-word-btn.active handling above),
           // click again to remove it. Not tied to sticky-highlight mode.
-          topWords.forEach(([w], rankIdx) => {
+          const addTopWordBtn = (label, phrase, rank) => {
             const wordBtn = document.createElement("button");
             wordBtn.type = "button";
-            wordBtn.className = `top-word-btn top-word-btn--${rankIdx + 1}`;
-            wordBtn.textContent = w;
-            wordBtn._topWordPhrase = w;
-            wordBtn._topWordRank = rankIdx + 1;
+            wordBtn.className = `top-word-btn top-word-btn--${rank}`;
+            wordBtn.textContent = label;
+            wordBtn._topWordPhrase = phrase;
+            wordBtn._topWordRank = rank;
             wordBtn.onclick = () => {
               wordBtn.classList.toggle("active");
               if (rerenderActiveHighlightsRef) rerenderActiveHighlightsRef();
             };
             cc.appendChild(wordBtn);
-          });
+            return wordBtn;
+          };
+          topWords.forEach(([w], rankIdx) => addTopWordBtn(w, w, rankIdx + 1));
+          // Possessives are not one of the five words, but when "’s" is
+          // frequent enough that it would have ranked among them it gets an
+          // extra button of its own, lighting every ’s in the chapter.
+          const possessives = window._chapterPossessives || 0;
+          if (possessives > 0 && (topWords.length < 5 || possessives >= topWords[4][1])) {
+            const possBtn = addTopWordBtn("’s", "'s", 6);
+            possBtn.title = "Possessives (God’s, Abraham’s…)";
+            possBtn.setAttribute("aria-label", "Possessives");
+          }
         }
-        cc.appendChild(document.createTextNode(" |  "));
-        const tagline = document.createElement("span");
+        // No "|" before the tagline: the pipes separate the chapter's stats,
+        // and this is not one of them (.bp-footer-tagline sets it apart).
+        // A link to Philippians 2:9, the verse it quotes. A real href, so
+        // middle-click / Ctrl+click / right-click open a tab natively; a
+        // plain left click navigates in place like a cross-reference.
+        const tagline = document.createElement("a");
         tagline.className = "bp-footer-tagline";
         tagline.textContent = "Jesus, name above all names!";
+        tagline.href = buildChapterUrl("PHP", 2, 9) || "?book=PHP&chapter=2&verse=9";
+        tagline.title = "Philippians 2:9";
+        tagline.addEventListener("click", (e) => {
+          if (e.button !== 0 || e.ctrlKey || e.metaKey || e.shiftKey || e.altKey) return;
+          e.preventDefault();
+          loadBibleChapter("PHP", 2, true, { verseStart: 9, verseEnd: null });
+          setTimeout(() => autoHighlightVerseRange(2, 9, 9), 500);
+        });
         cc.appendChild(tagline);
       }
       // Reset for next chapter load
       window._chapterWords = [];
+      window._chapterPossessives = 0;
 
       // Timeline / People / Places buttons — each shown only if this
       // chapter has matching data. Buttons persist across chapter loads

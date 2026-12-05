@@ -1913,6 +1913,8 @@ footer {
 .top-word-highlight--3, .top-word-btn--3 { --tw: var(--top-word-3); }
 .top-word-highlight--4, .top-word-btn--4 { --tw: var(--top-word-4); }
 .top-word-highlight--5, .top-word-btn--5 { --tw: var(--top-word-5); }
+/* The extra "’s" (possessives) button, shown beside the five when frequent. */
+.top-word-highlight--6, .top-word-btn--6 { --tw: var(--gold-accent); }
 
 /* Where a search/topic-highlight phrase and a label's emphasis phrase
    overlap the same text, js/bible-loader.js's collectNonOverlappingMatches
@@ -2700,6 +2702,34 @@ footer {
   border-color: var(--tw, var(--gold-accent));
   text-decoration: underline;
   text-underline-offset: 3px;
+}
+
+/* Footer tagline — a standing line, not one of the per-chapter stats beside
+   it: set off by a gap instead of a "|", and in an italic serif so it reads
+   as an inscription rather than as data. Meant to look pressed into the
+   footer bar — quiet but permanent: letter-spaced small caps in a tone only
+   a little off the bar's own, with a dark upper edge and a faint light
+   lower lip (the two text-shadows) doing the engraving. Gold was tried and
+   blended into the gold top-word buttons beside it. */
+.bp-footer-tagline {
+  margin-left: 1.8em;
+  font-family: Georgia, "Times New Roman", serif;
+  font-variant: small-caps;
+  letter-spacing: 0.09em;
+  color: color-mix(in srgb, var(--text-secondary) 50%, var(--bg-footer));
+  text-shadow:
+    0 -1px 0 rgba(0, 0, 0, 0.75),
+    0 1px 0 rgba(255, 255, 255, 0.09);
+  white-space: nowrap;
+  user-select: none;
+  text-decoration: none;
+  transition: color 0.2s;
+}
+/* It is a link (to Philippians 2:9), but stays an inscription: no underline,
+   it only lifts toward the footer's text color under the pointer or focus. */
+.bp-footer-tagline:hover,
+.bp-footer-tagline:focus-visible {
+  color: var(--text-secondary);
 }
 
 /* Outline/Notes footer toggles — real iOS-style switches instead of a
