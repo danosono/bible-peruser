@@ -578,19 +578,93 @@
         "emphasis": ["forgive as the Lord forgave you"]
       },
       {
+        "label": "put on",
+        "verses": ["14"],
+        "references": [
+          "Genesis 3:21",
+          "Job 29:14",
+          "Isaiah 61:10",
+          "Romans 13:12-14",
+          "1 Corinthians 15:53",
+          "2 Corinthians 5:2-3",
+          "Galatians 3:27",
+          "Ephesians 4:24",
+          "Ephesians 6:11",
+          "Colossians 3:12",
+          "1 Thessalonians 5:8",
+          "Revelation 3:18",
+          "Blood removes sin and its consequences",
+          "Exodus 12:13",
+          "Matthew 26:28",
+          "John 1:29",
+          "1 Corinthians 5:7",
+          "Hebrews 9:14",
+          "1 Peter 1:18-19",
+          "Revelation 12:11"
+        ]
+      },
+      {
         "label": "love",
         "verses": ["14"],
-        "references": [""]
+        "references": [
+          "Love one another (among believers); agape",
+          "John 13:34-35",
+          "John 15:9-13",
+          "Romans 13:8",
+          "1 Corinthians 13:4-7",
+          "Galatians 5:13-14",
+          "Ephesians 4:2",
+          "Colossians 3:14",
+          "1 Peter 4:8",
+          "1 John 4:7-8",
+          "1 John 4:20-21",
+          "Love God",
+          "Deuteronomy 6:5",
+          "Matthew 22:36-38",
+          "John 14:15",
+          "Love neighbor",
+          "Leviticus 19:17-18",
+          "Matthew 22:39-40",
+          "Galatians 5:13-14",
+          "Love enemies",
+          "Matthew 5:43-48"
+        ]
       },
       {
         "label": "peace of Christ",
         "verses": ["15"],
-        "references": [""]
+        "references": [
+          "Numbers 6:24-26",
+          "Psalm 4:8",
+          "Isaiah 9:6",
+          "Isaiah 26:3",
+          "John 14:27",
+          "John 16:33",
+          "Romans 5:1",
+          "Ephesians 2:14",
+          "Philippians 4:6-7",
+          "Colossians 1:20",
+          "Colossians 3:15",
+          "2 Thessalonians 3:16",
+          "Revelation 21:3-4"
+        ]
       },
       {
         "label": "one body",
         "verses": ["15"],
-        "references": [""]
+        "references": [
+          "Psalm 133:1",
+          "John 17:21",
+          "Romans 12:4-5",
+          "1 Corinthians 12:12-13",
+          "Galatians 3:28",
+          "Ephesians 2:15-16",
+          "Ephesians 4:4-6",
+          "Philippians 2:1-2",
+          "Colossians 1:18",
+          "Colossians 2:19",
+          "Colossians 3:15"
+        ]
       },
       {
         "label": "be thankful",
