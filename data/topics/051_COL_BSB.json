@@ -579,8 +579,9 @@
       },
       {
         "label": "put on",
-        "verses": ["14"],
+        "verses": ["10", "12", "14"],
         "references": [
+          "Put on, as a concept",
           "Genesis 3:21",
           "Job 29:14",
           "Isaiah 61:10",
@@ -601,7 +602,8 @@
           "Hebrews 9:14",
           "1 Peter 1:18-19",
           "Revelation 12:11"
-        ]
+        ],
+        "emphasis": ["put on", "clothe yourselves"]
       },
       {
         "label": "love",
@@ -669,13 +671,60 @@
       {
         "label": "be thankful",
         "verses": ["15-17"],
-        "references": [""],
+        "references": [
+          "Psalm 100:4",
+          "Psalm 103:2",
+          "Psalm 107:1",
+          "Psalm 118:24",
+          "Daniel 6:10",
+          "Luke 17:15-16",
+          "1 Corinthians 15:57",
+          "2 Corinthians 9:15",
+          "Ephesians 5:19-20",
+          "Philippians 4:6",
+          "Colossians 1:3",
+          "Colossians 1:12",
+          "Colossians 2:7",
+          "Colossians 3:15-17",
+          "1 Thessalonians 5:16-18",
+          "Hebrews 12:28",
+          "Revelation 4:9"
+        ],
         "emphasis": ["thankful", "gratitude", "giving thanks"]
       },
       {
         "label": "word of Christ",
         "verses": ["16"],
-        "references": [""]
+        "references": [
+          "Deuteronomy 6:6-7",
+          "Joshua 1:8",
+          "Psalm 1:2-3",
+          "Psalm 119:11",
+          "Psalm 119:97",
+          "Psalm 119:105",
+          "Jeremiah 15:16",
+          "Matthew 4:4",
+          "John 1:1",
+          "John 1:14",
+          "John 15:7",
+          "John 17:17",
+          "Romans 10:8",
+          "Romans 10:17",
+          "Colossians 3:16",
+          "Ephesians 5:26",
+          "Ephesians 6:17",
+          "1 Thessalonians 1:8",
+          "2 Timothy 3:16-17",
+          "Hebrews 4:12",
+          "James 1:22"
+        ],
+        "emphasis": ["word of Christ"]
+      },
+      {
+        "label": "admonish",
+        "verses": ["16"],
+        "references": [""],
+        "emphasis": ["admonish"]
       },
       {
         "label": "spiritual songs",
