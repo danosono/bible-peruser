@@ -256,9 +256,17 @@ export function buildBookAliasMap() {
       addAlias(`${number} ${baseName}`, id);
       addAlias(`${number}.${baseName}`, id);
 
+      // "1cor", "2chr", "1 sam": the number plus the name's first three
+      // letters, and the conventional short form where that differs
+      // ("1kgs", "1thess"). No two numbered books share these.
+      const baseShort = baseCompact.slice(0, 3);
+      addAlias(`${number}${baseShort}`, id);
+      addAlias(osisBookAbbr[id], id);
+
       (ordinalByNumber[number] || []).forEach((ord) => {
         addAlias(`${ord}${baseCompact}`, id);
         addAlias(`${ord} ${baseName}`, id);
+        addAlias(`${ord}${baseShort}`, id);
       });
     }
   });

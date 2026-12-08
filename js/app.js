@@ -367,6 +367,21 @@ document.addEventListener("DOMContentLoaded", () => {
     };
   }
 
+  // Phone layout's copy-link button, beside the Sticky Highlights checkbox in
+  // the bottom drawer (the header button above is hidden there). An installed
+  // app has no address bar, so this is the only way to get the page's link.
+  // Delegated: the toggle bar can be rebuilt by renderStickyHighlightToggle().
+  document.addEventListener("click", async (event) => {
+    const btn = event.target.closest(".bp-sticky-copy-link");
+    if (!btn) return;
+    try {
+      await copyTextToClipboard(getCurrentChapterLink());
+      flashButtonText(btn, "Copied", "Copy link");
+    } catch {
+      flashButtonText(btn, "Copy failed", "Copy link", 1800);
+    }
+  });
+
   function openAboutModal() {
     document.querySelectorAll(".bp-about-overlay").forEach((el) => el.remove());
 
@@ -1221,6 +1236,7 @@ document.addEventListener("DOMContentLoaded", () => {
           <input type="checkbox" id="sticky-highlight-toggle" />
           <span>Sticky Highlights</span>
         </label>
+        <button type="button" class="bp-sticky-copy-link">Copy link</button>
       `;
       stickyControls.appendChild(toggleBar);
       // Restore toggle state from localStorage

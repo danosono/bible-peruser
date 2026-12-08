@@ -161,7 +161,9 @@ One document-level `keydown` handler, `bpGlobalKeydown()` in `js/app.js`, gives 
 
 All 66 books use standard 3-letter USFM abbreviations. `verse` is optional: `N` or `N-M`, validated against the chapter (a bad value falls back to the chapter with no highlight); if a sidebar outline/label matches the exact range, that button is auto-selected, otherwise the verses are highlighted directly (`autoHighlightVerseRange()` in `js/bible-loader.js`). This is the public contract other Gospel Go apps (BiblePlaces, Bible Explorer) link in with. The app also writes `verse=` outbound: the header jump box (`gen37.2`, `jn 3:16-18`), in-chapter cross-references, and diagram nodes pass the range to `loadBibleChapter()`, which puts it in the pushed URL and history state (so reload and back/forward restore the highlight), and the Copy Link button includes whatever `verse=` the current URL carries. Plain chapter navigation (prev/next, dropdown, book strip) drops it; sidebar highlight clicks never touch the URL.
 
-`parseBookChapterInput()` in `bible-utils.js` handles flexible jump-box input (e.g., `"mat4"`, `"4th matthew"`, `"Matthew 4"`, `"gen37.2"`, `"jn 3:16-18"`); the verse separator is `.` or `:` only, so `"gen 3-5"` is rejected rather than read as 3:5.
+`parseBookChapterInput()` in `bible-utils.js` handles flexible jump-box input (e.g., `"mat4"`, `"4th matthew"`, `"Matthew 4"`, `"gen37.2"`, `"jn 3:16-18"`); the verse separator is `.` or `:` only, so `"gen 3-5"` is rejected rather than read as 3:5. Numbered books take the number plus two letters (the USFM id, `1co`), three (`1cor`, `2chr`, `1sam`), the conventional short form (`1kgs`, `1thess`) or the full name, with or without a space.
+
+The phone layout hides the header's Copy Link button, so the bottom drawer carries its own (`.bp-sticky-copy-link`, right of the Sticky Highlights checkbox, same `getCurrentChapterLink()`): an installed app has no address bar to copy from. It is hidden at 900px and up, so exactly one copy-link button shows at any width.
 
 ## Active Study Content
 

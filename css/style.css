@@ -1506,6 +1506,22 @@ body {
   height: 1.2em;
   margin-right: 0.2em;
 }
+/* Copy-link button at the right end of the toggle bar. Phone layout only
+   (shown in the html.bp-mobile block): wider layouts have the header's
+   copy-link button, so exactly one is visible at any width. */
+.bp-sticky-copy-link {
+  display: none;
+  margin-left: auto;
+  background: transparent;
+  color: var(--accent);
+  border: 1px solid #444;
+  border-radius: 6px;
+  padding: 0.3em 0.7em;
+  font: inherit;
+  font-size: 0.92em;
+  white-space: nowrap;
+  cursor: pointer;
+}
 
 .bp-header {
   flex-shrink: 0;
@@ -5682,6 +5698,12 @@ html.bp-suggestions-hidden .bp-suggest-new-link {
      inheriting the generic mobile button padding/pill look. */
   html.bp-mobile .bp-meta-btn-row .bp-meta-btn--toggle {
     padding: 0;
+  }
+
+  html.bp-mobile .bp-sticky-copy-link {
+    display: inline-block;
+    touch-action: manipulation;
+    -webkit-tap-highlight-color: transparent;
   }
 
   /* --- Tap ergonomics --- */
