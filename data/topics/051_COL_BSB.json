@@ -442,7 +442,7 @@
           "Titus 3:3-5",
           "1 Peter 4:3-4"
         ],
-        "emphasis": ["you also used to walk in these ways`"]
+        "emphasis": ["you also used to walk in these ways"]
       },
       {
         "label": "old / new nature",
@@ -539,7 +539,8 @@
           "Philippians 3:8",
           "Galatians 3:28",
           "Revelation 1:17-18"
-        ]
+        ],
+        "emphasis": ["Christ is all and is in all"]
       },
       {
         "label": "elect",
@@ -555,7 +556,8 @@
           "2 Timothy 1:9",
           "Titus 1:1",
           "1 Peter 2:9"
-        ]
+        ],
+        "emphasis": ["elect of God"]
       },
       {
         "label": "forgive",
@@ -630,7 +632,8 @@
           "Galatians 5:13-14",
           "Love enemies",
           "Matthew 5:43-48"
-        ]
+        ],
+        "emphasis": ["love"]
       },
       {
         "label": "peace of Christ",
@@ -649,7 +652,8 @@
           "Colossians 3:15",
           "2 Thessalonians 3:16",
           "Revelation 21:3-4"
-        ]
+        ],
+        "emphasis": ["peace of Christ"]
       },
       {
         "label": "one body",
@@ -666,7 +670,8 @@
           "Colossians 1:18",
           "Colossians 2:19",
           "Colossians 3:15"
-        ]
+        ],
+        "emphasis": ["one body"]
       },
       {
         "label": "be thankful",
@@ -709,8 +714,8 @@
           "John 15:7",
           "John 17:17",
           "Romans 10:8",
-          "Romans 10:17",
-          "Colossians 3:16",
+          "Romans 10:17 - word (rhema) of Christ",
+          "Colossians 3:16 - word (logos) of Christ",
           "Ephesians 5:26",
           "Ephesians 6:17",
           "1 Thessalonians 1:8",
@@ -727,7 +732,7 @@
           "Colossians 1:28",
           "Colossians 3:16",
           "1 Thessalonians 5:12-14",
-          "Teach. διδάσκω (didaskō) -> didactic",
+          "Teach. Col3:16 διδάσκω (didaskō) -> didactic",
           "Deuteronomy 6:1",
           "Matthew 28:19-20",
           "John 14:26",
@@ -741,7 +746,7 @@
           "2 Timothy 2:2",
           "2 Timothy 2:24-25",
           "Titus 2:3-4",
-          "Admonish. (nouthetountes): admonish, warn, counsel, exhort",
+          "Admonish. Col3:16 (nouthetountes): warn, counsel, exhort",
           "Leviticus 19:17-18",
           "Psalms 141:5",
           "Proverbs 9:8",
@@ -755,19 +760,85 @@
           "Hebrews 10:24-25",
           "James 5:19-20"
         ],
-        "emphasis": ["admonish"]
+        "emphasis": ["teach and admonish"]
       },
       {
         "label": "spiritual songs",
         "verses": ["16"],
-        "references": [""]
+        "references": [
+          "Exodus 15:1-2",
+          "Judges 5:3",
+          "2 Samuel 22:1",
+          "Psalms 13:6",
+          "Psalms 40:3",
+          "Psalms 47:6-7",
+          "Psalms 95:1-2",
+          "Psalms 96:1",
+          "Psalms 98:1",
+          "Psalms 100:1-2",
+          "Psalms 101:1",
+          "Psalms 104:33",
+          "Psalms 147:1",
+          "Psalms 149:1",
+          "Isaiah 12:5",
+          "Zephaniah 3:17",
+          "Matthew 26:30",
+          "Acts 16:25",
+          "Romans 15:9",
+          "1 Corinthians 14:15",
+          "Ephesians 5:19",
+          "Colossians 3:16",
+          "Hebrews 2:12",
+          "Hebrews 13:15",
+          "James 5:13",
+          "Revelation 5:9-10",
+          "Revelation 15:3"
+        ],
+        "emphasis": ["sing psalms, hymns, and spiritual songs"]
       },
       {
         "label": "in the name",
         "verses": ["17"],
-        "references": [""],
+        "references": [
+          "Exodus 3:13-15",
+          "Psalm 118:26",
+          "Psalm 124:8",
+          "Proverbs 18:10",
+          "Matthew 18:20",
+          "Matthew 28:18-19",
+          "Mark 9:41",
+          "Luke 10:17",
+          "John 14:13-14",
+          "John 15:16",
+          "John 16:23-24",
+          "John 20:31",
+          "Acts 3:6-16",
+          "Acts 4:7-12",
+          "Acts 9:27-28",
+          "Acts 16:18",
+          "Acts 19:17",
+          "Romans 10:13",
+          "1 Corinthians 6:11",
+          "Philippians 2:9-11",
+          "James 5:14",
+          "Colossians 3:17",
+          "Revelation 2:3",
+          "Revelation 2:13",
+          "Revelation 3:8",
+          "Revelation 3:12",
+          "Revelation 11:18",
+          "Revelation 13:6",
+          "Revelation 14:1",
+          "Revelation 15:4",
+          "Revelation 16:9",
+          "Revelation 19:11-16",
+          "Revelation 22:3-4"
+        ],
+        "emphasis": ["in the name of the Lord Jesus"],
         "note": [
-          "whatever you do, in word or deed, do it all in the name of the Lord Jesus"
+          "in the name of the Lord Jesus:",
+          "Align all your actions with Jesus' character and authority, not your own agenda.",
+          "Acting with His authority and power, as His representative."
         ]
       },
       {
