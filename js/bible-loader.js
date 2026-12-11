@@ -4614,36 +4614,36 @@ function collectNonOverlappingMatches(rawLowerText, phraseEntries) {
   // middle piece carries both classes so the "<classA>.<classB>" CSS rule
   // can render it as a blend. Overlaps between two matches of the SAME
   // class just extend the existing span (no blend needed, same color).
+  //
+  // Done as a sweep over every match boundary, so any number of matches may
+  // overlap at one spot (an emphasis phrase + a top word inside it + a typed
+  // phrase on that same word). The result is always sorted and
+  // non-overlapping, which renderHighlightedHtml() depends on: it splices
+  // tags in by offset, and overlapping segments made it cut through a tag
+  // it had just inserted, leaving raw HTML in the verse.
+  if (matches.length < 2) return matches;
+  const bounds = Array.from(
+    new Set(matches.flatMap((m) => [m.start, m.end])),
+  ).sort((a, b) => a - b);
   const merged = [];
-  matches.forEach((m) => {
-    if (!merged.length) {
-      merged.push(m);
-      return;
-    }
+  for (let i = 0; i < bounds.length - 1; i++) {
+    const start = bounds[i];
+    const end = bounds[i + 1];
+    const classes = [];
+    matches.forEach((m) => {
+      if (m.start <= start && m.end >= end && !classes.includes(m.className)) {
+        classes.push(m.className);
+      }
+    });
+    if (!classes.length) continue;
+    const className = classes.join(" ");
     const prev = merged[merged.length - 1];
-    if (m.start >= prev.end) {
-      merged.push(m);
-      return;
+    if (prev && prev.end === start && prev.className === className) {
+      prev.end = end;
+    } else {
+      merged.push({ start, end, className });
     }
-    if (m.className === prev.className) {
-      if (m.end > prev.end) prev.end = m.end;
-      return;
-    }
-    merged.pop();
-    if (m.start > prev.start) {
-      merged.push({ start: prev.start, end: m.start, className: prev.className });
-    }
-    const overlapEnd = Math.min(prev.end, m.end);
-    merged.push({ start: m.start, end: overlapEnd, className: prev.className + " " + m.className });
-    const tailEnd = Math.max(prev.end, m.end);
-    if (tailEnd > overlapEnd) {
-      merged.push({
-        start: overlapEnd,
-        end: tailEnd,
-        className: prev.end > m.end ? prev.className : m.className,
-      });
-    }
-  });
+  }
   return merged;
 }
 

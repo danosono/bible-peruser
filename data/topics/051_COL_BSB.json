@@ -445,11 +445,12 @@
         "emphasis": ["you also used to walk in these ways"]
       },
       {
-        "label": "old / new nature",
+        "label": "old / new self",
         "verses": ["1-25"],
         "emphasis": [
           "things above",
           "glory",
+          "new self",
           "renewed in knowledge in the image of its Creator",
           "Christ is all and is in all",
           "elect of God, holy and beloved",
@@ -488,6 +489,7 @@
           "slander",
           "filthy language",
           "lie to one another",
+          "old self",
           "do not be harsh with them",
           "do not provoke your children, so they will not become discouraged."
         ]
@@ -842,15 +844,75 @@
         ]
       },
       {
+        "label": "whatever you do",
+        "verses": ["17", "23-24"],
+        "references": [
+          "Ruth 2:11-12",
+          "Daniel 6:4",
+          "Matthew 5:16",
+          "Matthew 25:40",
+          "Luke 16:10",
+          "Romans 12:1",
+          "1 Corinthians 10:31",
+          "Galatians 2:20",
+          "Ephesians 6:7-8",
+          "Philippians 1:20-21",
+          "Colossians 1:10",
+          "Colossians 3:17",
+          "Colossians 3:23-24",
+          "1 Peter 4:10-11",
+          "1 Peter 4:16"
+        ],
+        "emphasis": [
+          "whatever you do",
+          "in the name of the Lord Jesus",
+          "for the Lord",
+          "It is the Lord Christ you are serving"
+        ]
+      },
+      {
         "label": "family",
         "verses": ["18-21"],
-        "references": [""],
+        "references": [
+          "Genesis 2:24",
+          "Exodus 20:12",
+          "Deuteronomy 5:16",
+          "Deuteronomy 6:6-7",
+          "Psalms 128:1-4",
+          "Proverbs 22:6",
+          "Proverbs 31:10-11",
+          "Matthew 19:4-6",
+          "Mark 10:13-16",
+          "Ephesians 5:22-28",
+          "Ephesians 6:1-4",
+          "Colossians 3:18-21",
+          "1 Timothy 5:8",
+          "Titus 2:4-5",
+          "1 Peter 3:1-7"
+        ],
         "emphasis": ["wives", "husbands", "children", "fathers"]
       },
       {
         "label": "slaves/prisoners",
         "verses": ["22-25"],
-        "references": [""]
+        "references": [
+          "Genesis 39:2-4",
+          "Matthew 20:25-28",
+          "Luke 12:42-48 (parable)",
+          "1 Corinthians 7:21-23",
+          "Galatians 3:28",
+          "Ephesians 6:5-9",
+          "Colossians 3:22-25",
+          "Philemon 1:8-21",
+          "1 Timothy 6:1-2",
+          "Titus 2:9-10",
+          "1 Peter 2:16-25"
+        ],
+        "emphasis": ["Lord", "reward"],
+        "note": [
+          "v25 - Don't think you can get away with poor behavior (as a servant/slave) just because you follow Jesus.",
+          "See first verse of next chapter (Colossians 4:1) for the master's responsibility"
+        ]
       }
     ],
     "4": [
@@ -868,6 +930,27 @@
         "outline": "Signature and Final Instructions",
         "verses": ["15-18"],
         "references": ["1 Corinthians 16:19–24", "2 Thessalonians 3:16–18"]
+      },
+      {
+        "label": "masters",
+        "verses": ["1"],
+        "references": [
+          "Exodus 21:26-27",
+          "Leviticus 25:39-43",
+          "Deuteronomy 15:12-15",
+          "Proverbs 14:31",
+          "Proverbs 22:16",
+          "Ecclesiastes 5:12",
+          "Isaiah 58:3-6",
+          "Jeremiah 22:13",
+          "Malachi 3:5",
+          "Ephesians 6:9",
+          "James 5:4"
+        ],
+        "emphasis": [],
+        "note": [
+          "See end of previouis chapter (Colossians 3:22-25)"
+        ]
       }
     ]
   }
