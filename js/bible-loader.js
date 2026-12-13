@@ -4488,6 +4488,35 @@ const TOPIC_TAG_COLORS = {
   amber: "var(--topic-color-amber, #f0a35e)",
 };
 
+// Adds a sidebar button to its bar, honoring the entry's optional
+// `"level": 2` (a sub-entry of the button before it). A run of level-2
+// entries of one kind shares a .topic-subgroup wrapper, so every wrapped row
+// is indented, not just the first button (the bars are wrapping flex rows).
+// Stateless on purpose: it looks at the bar's last child, so anything else
+// appended to the bar in between simply ends the run.
+function appendTopicButton(bar, btn, entry) {
+  if (!bar || !btn) return;
+  if (!entry || !(Number(entry.level) >= 2)) {
+    bar.appendChild(btn);
+    return;
+  }
+  const kind = btn.classList.contains("topic-outline-btn")
+    ? "outline"
+    : "notes";
+  let group = bar.lastElementChild;
+  if (
+    !group ||
+    !group.classList.contains("topic-subgroup") ||
+    group.dataset.kind !== kind
+  ) {
+    group = document.createElement("div");
+    group.className = "topic-subgroup";
+    group.dataset.kind = kind;
+    bar.appendChild(group);
+  }
+  group.appendChild(btn);
+}
+
 function applyTopicButtonColor(btn, color) {
   const key = typeof color === "string" ? color.trim() : "";
   if (!btn || !key) return;
@@ -5176,7 +5205,7 @@ async function loadBibleChapter(
             }
             rerenderActiveHighlights();
           };
-          if (topicBar) topicBar.appendChild(btn);
+          appendTopicButton(topicBar, btn, topic);
         }
       });
       if (topicBar) {
@@ -5301,7 +5330,7 @@ async function loadBibleChapter(
             entryIndex: topicIdx,
           });
           applyTopicButtonColor(btn, topic.color);
-          highlightBar.appendChild(btn);
+          appendTopicButton(highlightBar, btn, topic);
         }
       });
       if (highlightBar) {
@@ -6340,11 +6369,14 @@ async function loadBibleBook(bookId = "MAT", options = {}) {
           outlineEntry.note,
           "Show note",
         );
+        // Same optional `color` tag as labels/highlights — used to set a
+        // second, more detailed outline apart from the overview above it.
+        applyTopicButtonColor(btn, outlineEntry.color);
 
         btn.onclick = () => {
           activateBookWideRangeEntry(btn, outlineEntry);
         };
-        topicBar.appendChild(btn);
+        appendTopicButton(topicBar, btn, outlineEntry);
       });
     }
 
@@ -6397,7 +6429,7 @@ async function loadBibleBook(bookId = "MAT", options = {}) {
         btn.onclick = () => {
           activateBookWideRangeEntry(btn, labelEntry);
         };
-        topicBar.appendChild(btn);
+        appendTopicButton(topicBar, btn, labelEntry);
       });
     }
     if (topicBar) {
@@ -6495,7 +6527,7 @@ async function loadBibleBook(bookId = "MAT", options = {}) {
             entryIndex: entryIdx,
           });
           applyTopicButtonColor(btn, entry.color);
-          bookHighlightBar.appendChild(btn);
+          appendTopicButton(bookHighlightBar, btn, entry);
         });
         bookHighlightBar.appendChild(
           buildSuggestNewLink("highlight", {

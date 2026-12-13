@@ -2115,6 +2115,23 @@ footer {
   align-items: center;
   gap: 0.15em;
 }
+/* A run of `"level": 2` sidebar entries (appendTopicButton): indented under
+   the button above by a thin guide line, kept narrow because the side panel
+   has little width to give. */
+.topic-subgroup {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+  box-sizing: border-box;
+  width: calc(100% - 0.3em);
+  margin-left: 0.3em;
+  padding-left: 0.5em;
+  border-left: 2px solid var(--accent);
+}
+html.bp-hide-outlines .topic-subgroup[data-kind="outline"],
+html.bp-hide-study-notes .topic-subgroup[data-kind="notes"] {
+  display: none;
+}
 .topic-book-outline-btn {
   display: inline-flex;
   align-items: center;

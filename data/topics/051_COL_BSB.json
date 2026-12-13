@@ -58,11 +58,11 @@
         "emphasis": ["Gentiles"],
         "links": [
           {
-            "label": "Bible Explorer: Gentiles",
+            "label": "Bible Explorer: BSB topics - Gentiles",
             "url": "https://bible-explorer.gospelgo.org/?dataset=bsb-topics&topic=Gentiles"
           },
           {
-            "label": "Bible Explorer: Gentiles",
+            "label": "Bible Explorer: Custome topics -Gentiles",
             "url": "https://bible-explorer.gospelgo.org/?dataset=custom&topic=Gentiles+brought+in"
           }
         ]
@@ -893,7 +893,7 @@
         "emphasis": ["wives", "husbands", "children", "fathers"]
       },
       {
-        "label": "slaves/prisoners",
+        "label": "slaves",
         "verses": ["22-25"],
         "references": [
           "Genesis 39:2-4",
@@ -908,10 +908,19 @@
           "Titus 2:9-10",
           "1 Peter 2:16-25"
         ],
-        "emphasis": ["Lord", "reward"],
+        "emphasis": ["as for the Lord"],
         "note": [
-          "v25 - Don't think you can get away with poor behavior (as a servant/slave) just because you follow Jesus.",
-          "See first verse of next chapter (Colossians 4:1) for the master's responsibility"
+          "δοῦλος dŏulŏs (slave, servant): Included war-captured people and those enslaved through debt, poverty or crime.",
+          "See first verse of next chapter (Colossians 4:1) for the master's responsibility."
+        ]
+      },
+      {
+        "label": "no favoritism",
+        "verses": ["22-25"],
+        "references": [],
+        "emphasis": ["no favoritism"],
+        "note": [
+          "Don't think you can get away with poor behavior (as a servant/slave) just because you follow Jesus."
         ]
       }
     ],
@@ -948,9 +957,121 @@
           "James 5:4"
         ],
         "emphasis": [],
-        "note": [
-          "See end of previouis chapter (Colossians 3:22-25)"
-        ]
+        "note": ["See end of previouis chapter (Colossians 3:22-25)"]
+      },
+      {
+        "label": "Paul's Jewish helpers",
+        "verses": ["7-11"],
+        "emphasis": ["Tychicus", "Onesimus", "Aristarchus", "Mark", "Justus"]
+      },
+      {
+        "label": "Tychicus",
+        "level": 2,
+        "verses": ["7-8"],
+        "references": [
+          "Acts 20:4",
+          "Ephesians 6:21-22",
+          "Colossians 4:7-9",
+          "2 Timothy 4:12",
+          "Titus 3:12"
+        ],
+        "emphasis": ["Tychicus"]
+      },
+      {
+        "label": "Onesimus",
+        "level": 2,
+        "verses": ["9"],
+        "references": ["Philemon 1:10"],
+        "emphasis": ["Onesimus"]
+      },
+      {
+        "label": "Aristarchus",
+        "verses": ["10-11"],
+        "level": 2,
+        "references": ["Acts 19:29", "Acts 20:4", "Acts 27:2"],
+        "emphasis": ["Aristarchus"]
+      },
+      {
+        "label": "Mark (John Mark)",
+        "level": 2,
+        "verses": ["10-11"],
+        "references": [
+          "Mark 14:51-52",
+          "Acts 12:12",
+          "Acts 12:25",
+          "Acts 13:5",
+          "Acts 13:13",
+          "Acts 15:37-40",
+          "Colossians 4:10",
+          "2 Timothy 4:11",
+          "Philemon 1:24",
+          "1 Peter 5:13"
+        ],
+        "emphasis": ["Mark"]
+      },
+      {
+        "label": "Justus",
+        "level": 2,
+        "verses": ["10-11"],
+        "emphasis": ["Jesus, who is called Justus"]
+      },
+      {
+        "label": "Paul's Gentile helpers",
+        "verses": ["12-14"],
+        "emphasis": ["Epaphras", "Luke", "Demas"]
+      },
+      {
+        "label": "Epaphras",
+        "level": 2,
+        "verses": ["12-13"],
+        "references": [
+          "Colossians 1:7-8",
+          "Colossians 4:12-13",
+          "Philemon 1:23"
+        ],
+        "emphasis": ["Epaphras"]
+      },
+      {
+        "label": "Luke",
+        "level": 2,
+        "verses": ["14"],
+        "references": [
+          "Luke 1:1-4",
+          "Acts 1:1-2",
+          "Acts 16:10",
+          "Colossians 4:14",
+          "2 Timothy 4:11",
+          "Philemon 1:24"
+        ],
+        "emphasis": ["Luke"]
+      },
+      {
+        "label": "Demas",
+        "level": 2,
+        "verses": ["14"],
+        "references": ["Colossians 4:14", "2 Timothy 4:10", "Philemon 1:24"],
+        "emphasis": ["Demas"]
+      },
+      {
+        "label": "Nympha",
+        "verses": ["15"],
+        "emphasis": ["Nympha"]
+      },
+      {
+        "label": "Archippus",
+        "verses": ["17"],
+        "references": ["Philemon 1:2"],
+        "emphasis": ["Archippus"]
+      },
+      {
+        "label": "Laodicea",
+        "verses": ["13-16"],
+        "references": ["Revelation 3:14-22"],
+        "emphasis": ["Laodicea"]
+      },
+      {
+        "highlight": "Action",
+        "text": ["devote", "pray ", "act", "answer"]
       }
     ]
   }

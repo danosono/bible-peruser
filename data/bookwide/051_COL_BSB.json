@@ -1,5 +1,90 @@
 {
-  "bookWideOutline": [],
+  "bookWideOutline": [
+    {
+      "outline": "Introduction",
+      "verses": ["1:1-1:14"]
+    },
+    {
+      "outline": "Greetings from Paul and Timothy",
+      "level": 2,
+      "verses": ["1:1-1:2"]
+    },
+    {
+      "outline": "Thanksgiving and Prayer",
+      "level": 2,
+      "verses": ["1:3-1:14"]
+    },
+    {
+      "outline": "The Supremacy of the Son",
+      "verses": ["1:15-1:23"]
+    },
+    {
+      "outline": "The Suffering Apostle",
+      "verses": ["1:24-2:5"]
+    },
+    {
+      "outline": "Paul’s Suffering for the Church",
+      "level": 2,
+      "verses": ["1:24-1:29"]
+    },
+    {
+      "outline": "Absent in Body, Present in Spirit",
+      "level": 2,
+      "verses": ["2:1-2:5"]
+    },
+    {
+      "outline": "Alive with Christ",
+      "verses": ["2:6-2:23"]
+    },
+    {
+      "outline": "Warning against False Philosophy",
+      "level": 2,
+      "verses": ["2:6-2:15"]
+    },
+    {
+      "outline": "Reject False Teachers",
+      "level": 2,
+      "verses": ["2:16-2:23"]
+    },
+    {
+      "outline": "Rules for Holy Living",
+      "verses": ["3:1-4:6"]
+    },
+    {
+      "outline": "Put on the New Self",
+      "level": 2,
+      "verses": ["3:1-3:17"]
+    },
+    {
+      "outline": "Christian Households",
+      "level": 2,
+      "verses": ["3:18-3:21"]
+    },
+    {
+      "outline": "Serving with Honor",
+      "level": 2,
+      "verses": ["3:22-3:25"]
+    },
+    {
+      "outline": "Prayerful Speech and Actions",
+      "level": 2,
+      "verses": ["4:1-4:6"]
+    },
+    {
+      "outline": "Final Greetings",
+      "verses": ["4:7-4:18"]
+    },
+    {
+      "outline": "Greetings from Paul’s Fellow Workers",
+      "level": 2,
+      "verses": ["4:7-4:14"]
+    },
+    {
+      "outline": "Signature and Final Instructions",
+      "level": 2,
+      "verses": ["4:15-4:18"]
+    }
+  ],
   "bookWideLabels": [],
   "bookWideHighlights": 
   [
