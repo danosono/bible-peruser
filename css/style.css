@@ -3424,16 +3424,43 @@ html.bp-hide-outlines .topic-outline-btn {
   stroke-linecap: round;
 }
 
-/* Grip-dots indicator prepended to every draggable modal's title (see
-   attachModalDrag in bible-loader.js and makeModalDraggable in
-   bp-suggest.js) so a modal reads as draggable without needing to hover
-   the header first and notice the grab cursor. */
+/* Grabber bar centered on the top edge of every draggable modal's header
+   (see attachModalDrag in bible-loader.js and makeModalDraggable in
+   bp-suggest.js) so a modal reads as draggable without needing to hover the
+   header first and notice the grab cursor. Out of flow and inside the
+   header's top padding, so it moves nothing and covers no title text. The
+   span is the (larger) hover/tooltip target; ::before is the visible bar.
+   It lights in the accent color while the pointer is on the header, which
+   is the whole drag area. */
+.bp-modal-drag-host {
+  position: relative;
+}
 .bp-modal-drag-grip {
-  flex: none;
-  fill: currentColor;
-  opacity: 0.5;
-  margin-right: 0.4em;
-  vertical-align: -1px;
+  position: absolute;
+  top: 0;
+  left: 50%;
+  width: 72px;
+  height: 13px;
+  transform: translateX(-50%);
+}
+.bp-modal-drag-grip::before {
+  content: "";
+  position: absolute;
+  top: 4px;
+  left: 50%;
+  width: 48px;
+  height: 5px;
+  margin-left: -24px;
+  border-radius: 3px;
+  background: currentColor;
+  opacity: 0.4;
+  transition: opacity 0.15s, background-color 0.15s, width 0.15s, margin-left 0.15s;
+}
+.bp-modal-drag-host:hover .bp-modal-drag-grip::before {
+  background: var(--accent);
+  opacity: 0.95;
+  width: 60px;
+  margin-left: -30px;
 }
 
 .bp-diagram-overlay {

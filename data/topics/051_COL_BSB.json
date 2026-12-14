@@ -22,6 +22,22 @@
         "references": ["2 Corinthians 11:16–33"]
       },
       {
+        "label": "Faith",
+        "verses": ["4", "23"],
+        "emphasis": ["faith"],
+        "links": [
+          {
+            "label": "Bible Explorer: Faith",
+            "url": "https://bible-explorer.gospelgo.org/?dataset=bsb-topics&topic=Faith"
+          }
+        ],
+        "note": [
+          "πίστις pistis (Strong’s Greek #4102):",
+          "persuasion, credence, conviction (of truth), reliance upon Christ, constancy",
+          "- assurance, belief, believe, faith, fidelity."
+        ]
+      },
+      {
         "label": "Prayer for others",
         "verses": ["9-12"]
       },
@@ -29,12 +45,76 @@
         "label": "Jesus is God",
         "color": "glory",
         "verses": ["15-20"],
+        "references": [
+          "Image of the invisible God",
+          "John 1:18",
+          "John 14:9",
+          "2 Corinthians 4:4",
+          "Colossians 1:15",
+          "Hebrews 1:3",
+          "firstborn over all creation",
+          "Psalms 89:27",
+          "Romans 8:29",
+          "Colossians 1:15",
+          "Hebrews 1:6",
+          "in Him all things were created",
+          "John 1:3",
+          "1 Corinthians 8:6",
+          "Colossians 1:16",
+          "Hebrews 1:2",
+          "He is before all things",
+          "John 1:1-2",
+          "John 8:58",
+          "John 17:5",
+          "Colossians 1:17",
+          "in Him all things hold together",
+          "Colossians 1:17",
+          "Hebrews 1:3",
+          "He is the head of the body, the church",
+          "Ephesians 1:22-23",
+          "Ephesians 4:15-16",
+          "Ephesians 5:23",
+          "Colossians 1:18",
+          "Colossians 2:19",
+          "He is the beginning, the firstborn from the dead",
+          "Acts 13:34",
+          "Acts 26:23",
+          "Romans 6:9",
+          "1 Corinthians 15:20-23",
+          "1 Corinthians 15:42-44",
+          "Philippians 3:21",
+          "Colossians 1:18",
+          "Revelation 1:5",
+          "Revelation 1:18",
+          "preeminence",
+          "Matthew 28:18",
+          "Ephesians 1:20-22",
+          "Philippians 2:9-11",
+          "Colossians 1:18",
+          "all God's fullness dwells in Him",
+          "John 1:1",
+          "John 1:14",
+          "John 1:16",
+          "Colossians 1:19",
+          "Colossians 2:9",
+          "all things reconciled to God through Him",
+          "Romans 5:10",
+          "2 Corinthians 5:18-19",
+          "Ephesians 1:10",
+          "Colossians 1:20",
+          "peace through the blood of His cross",
+          "Isaiah 53:5",
+          "Romans 5:1",
+          "Ephesians 2:13-16",
+          "Colossians 1:20"
+        ],
         "links": [
           {
             "label": "Bible Explorer: Jesus is God",
             "url": "https://bible-explorer.gospelgo.org/?dataset=custom&topic=Jesus+is+God"
           }
-        ]
+        ],
+        "emphasis": ["the Son"]
       },
       {
         "label": "the gospel",
@@ -103,6 +183,14 @@
           "Hebrews 13:21"
         ],
         "emphasis": []
+      },
+      {
+        "highlight": "Hope",
+        "text": ["hope"]
+      },
+      {
+        "highlight": "Faith",
+        "text": ["faith"]
       }
     ],
     "2": [
@@ -992,12 +1080,12 @@
         "emphasis": ["Aristarchus"]
       },
       {
-        "label": "Mark (John Mark)",
+        "label": "John Mark",
         "level": 2,
         "verses": ["10-11"],
         "references": [
           "Mark 14:51-52",
-          "Acts 12:12",
+          "Acts 12:12-13",
           "Acts 12:25",
           "Acts 13:5",
           "Acts 13:13",
@@ -1074,5 +1162,107 @@
         "text": ["devote", "pray ", "act", "answer"]
       }
     ]
+  },
+  "chapterDiagrams": {
+    "1": {
+      "title": "Colossians 1: What Is Happening",
+      "buttonLabel": "Overview",
+      "nodes": [
+        {
+          "id": "behind",
+          "label": "Behind the letter"
+        },
+        {
+          "id": "inside",
+          "label": "In the letter"
+        },
+        {
+          "id": "gospel",
+          "label": "The gospel bears fruit all over the world",
+          "ref": "1:5-6",
+          "color": "amber"
+        },
+        {
+          "id": "rescued",
+          "label": "Rescued from darkness into the Son’s kingdom",
+          "ref": "1:13-14",
+          "color": "amber"
+        },
+        {
+          "id": "teaches",
+          "label": "Epaphras teaches it to the Colossians",
+          "ref": "1:7",
+          "color": "teal"
+        },
+        {
+          "id": "son",
+          "label": "The Son: image of God, first over all things",
+          "ref": "1:15-20",
+          "color": "amber"
+        },
+        {
+          "id": "believe",
+          "label": "They believe: faith, love, hope",
+          "ref": "1:4-5",
+          "color": "teal"
+        },
+        {
+          "id": "reconciled",
+          "label": "Once alienated, now reconciled by His death",
+          "ref": "1:21-22",
+          "color": "amber"
+        },
+        {
+          "id": "tells",
+          "label": "Epaphras tells Paul and Timothy about them",
+          "ref": "1:8",
+          "color": "teal"
+        },
+        {
+          "id": "servant",
+          "label": "Paul serves the gospel, suffering for the church",
+          "ref": "1:23-24",
+          "color": "purple"
+        },
+        {
+          "id": "pray",
+          "label": "Paul and Timothy thank God and keep praying",
+          "ref": "1:9-12",
+          "color": "teal"
+        },
+        {
+          "id": "mystery",
+          "label": "The mystery now revealed: Christ in you",
+          "ref": "1:25-27",
+          "color": "purple"
+        },
+        {
+          "id": "write",
+          "label": "They write to the saints at Colossae",
+          "ref": "1:1-2",
+          "color": "teal"
+        },
+        {
+          "id": "proclaim",
+          "label": "We proclaim Him",
+          "ref": "1:28-29",
+          "color": "purple"
+        }
+      ],
+      "edges": [
+        { "from": "behind", "to": "gospel" },
+        { "from": "gospel", "to": "teaches" },
+        { "from": "teaches", "to": "believe" },
+        { "from": "believe", "to": "tells" },
+        { "from": "tells", "to": "pray" },
+        { "from": "pray", "to": "write" },
+        { "from": "inside", "to": "rescued" },
+        { "from": "rescued", "to": "son" },
+        { "from": "son", "to": "reconciled" },
+        { "from": "reconciled", "to": "servant" },
+        { "from": "servant", "to": "mystery" },
+        { "from": "mystery", "to": "proclaim" }
+      ]
+    }
   }
 }

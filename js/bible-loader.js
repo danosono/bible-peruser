@@ -1062,17 +1062,7 @@ function resolveDiagramRef(ref, hostBookId) {
 function navigateDiagramNodeRef(ref, hostBookId) {
   const target = resolveDiagramRef(ref, hostBookId);
   if (!target) return;
-  loadBibleChapter(
-    target.bookId,
-    target.chapterNum,
-    true,
-    target.verseStart ? target : null,
-  );
-  if (target.verseStart) {
-    setTimeout(() => {
-      autoHighlightVerseRange(target.chapterNum, target.verseStart, target.verseEnd);
-    }, 500);
-  }
+  followVerseTarget(target);
 }
 
 // Hover preview for a clickable diagram node: the verse text of its `ref`,
@@ -1668,49 +1658,37 @@ function parseReferenceDetails(reference) {
   };
 }
 
-// Looks for a chapter-topic label/outline entry (in the chapter that was
-// just loaded) whose verses exactly cover [verseStart, verseEnd], and if
-// found, clicks it — reusing its normal highlight/active/note/pin behavior
-// rather than drawing a separate ad-hoc highlight. Shared by in-app
-// reference-following (openChapterTopicReference) and the external verse
-// deep link (?book=&chapter=&verse=, e.g. from BiblePlaces).
+// Looks for a chapter-topic label/outline button (in the chapter that is
+// showing) whose verses are exactly [verseStart, verseEnd], and if found,
+// selects it — reusing its normal highlight/active/note/pin behavior rather
+// than drawing a separate ad-hoc highlight. Exact, not "covers": a link to
+// verse 7 must light verse 7, not the 12-verse outline section around it.
+// Matched on the buttons themselves (btn._topicEntry), so it cannot drift
+// from the sidebar's order. Shared by in-app reference-following, diagram
+// nodes and the external verse deep link (?book=&chapter=&verse=).
 function autoSelectMatchingChapterTopic(chapterNum, verseStart, verseEnd) {
   const sidebarTopicBar = document.getElementById("chapter-topic-bar");
   if (!sidebarTopicBar || !verseStart) return false;
-  const topics = window._lastLoadedTopics;
-  const targetChapterTopics =
-    (topics && topics.chapterTopics && topics.chapterTopics[chapterNum]) ||
-    [];
-  const renderableTopics = targetChapterTopics.filter(
-    (entry) =>
-      entry &&
-      Array.isArray(entry.verses) &&
-      (typeof entry.label === "string" || typeof entry.outline === "string"),
-  );
-  const targetVerses = [];
+  if (window._currentChapterNum !== chapterNum) return false;
   const rangeEnd = verseEnd || verseStart;
-  for (let verse = verseStart; verse <= rangeEnd; verse++) {
-    targetVerses.push(verse);
-  }
-
-  const matchingIndex = renderableTopics.findIndex((entry) => {
-    const entryVerses = entry.verses.flatMap((value) => {
-      if (typeof value === "string" && value.includes("-")) {
-        const [start, end] = value.split("-").map(Number);
-        return Array.from({ length: end - start + 1 }, (_, idx) => start + idx);
-      }
-      return [Number(value)];
-    });
-    return targetVerses.every((verse) => entryVerses.includes(verse));
-  });
-
-  if (matchingIndex === -1) return false;
-  const buttons = sidebarTopicBar.querySelectorAll(".topic-btn");
-  if (buttons[matchingIndex]) {
-    buttons[matchingIndex].click();
+  const wanted = rangeEnd - verseStart + 1;
+  const match = Array.from(
+    sidebarTopicBar.querySelectorAll(".topic-btn"),
+  ).find((btn) => {
+    const entry = btn._topicEntry;
+    if (!entry || !Array.isArray(entry.verses)) return false;
+    const verses = new Set(expandVerseRangeTokens(entry.verses));
+    if (verses.size !== wanted) return false;
+    for (let verse = verseStart; verse <= rangeEnd; verse++) {
+      if (!verses.has(verse)) return false;
+    }
     return true;
-  }
-  return false;
+  });
+  if (!match) return false;
+  // Already selected (a second click on the same diagram node or reference
+  // without a reload in between): clicking again would toggle it off.
+  if (!match.classList.contains("active")) match.click();
+  return true;
 }
 
 // Fallback for when a followed/linked reference doesn't line up with any
@@ -1723,10 +1701,23 @@ function autoSelectMatchingChapterTopic(chapterNum, verseStart, verseEnd) {
 // deep link (?book=&chapter=&verse=, e.g. from BiblePlaces).
 function highlightReferencedVerses(verseStart, verseEnd) {
   const sidebarTopicBar = document.getElementById("chapter-topic-bar");
+  let hadActiveTopic = false;
   if (sidebarTopicBar) {
-    sidebarTopicBar
-      .querySelectorAll(".topic-btn")
-      .forEach((b) => b.classList.remove("active"));
+    sidebarTopicBar.querySelectorAll(".topic-btn.active").forEach((b) => {
+      b.classList.remove("active");
+      hadActiveTopic = true;
+    });
+  }
+  // A label that was selected may have painted its emphasis phrases into the
+  // verse text; deselecting it here has to repaint, exactly as clicking the
+  // button off would. (Unneeded while every call followed a fresh chapter
+  // render; followVerseTarget() now highlights without one.)
+  if (
+    hadActiveTopic &&
+    window._currentViewMode === "chapter" &&
+    typeof window._bpRerenderActiveHighlights === "function"
+  ) {
+    window._bpRerenderActiveHighlights();
   }
   document
     .querySelectorAll(".verse-highlight")
@@ -2065,22 +2056,23 @@ function buildVerseListShareUrl(resolvedList, title) {
   return `https://verselist.gospelgo.org/#${params.toString()}`;
 }
 
-// Shared by every attachModalDrag caller: a small grip-dots icon prepended
-// to the modal's title so it reads as draggable at a glance, not only once
-// the reader happens to hover the header and notices the grab cursor. Every
-// caller appends its title as headerEl's first child before calling
-// attachModalDrag (and never re-renders that title afterward), so inserting
-// into it here is safe and keeps the icon out of each modal's own markup.
+// Shared by every attachModalDrag caller: a grabber bar centered on the
+// header's top edge (.bp-modal-drag-grip, positioned against
+// .bp-modal-drag-host) so the modal reads as draggable at a glance, not only
+// once the reader happens to hover the header and notices the grab cursor.
+// Dragging the window aside is what lets a reader use it next to the text,
+// so the handle has to be seen: a wide bar, not the small dots it used to
+// be (in front of the title they read as part of the heading; centered at
+// 12px they went unnoticed). Appended last and taken out of flow, so
+// headerEl's first child is still the title and each modal's own markup is
+// untouched. The constant's name is historical — it is a span now, so it
+// can carry a native tooltip.
 const DRAG_GRIP_ICON_SVG =
-  '<svg class="bp-modal-drag-grip" aria-hidden="true" viewBox="0 0 16 16" width="13" height="13">' +
-  '<circle cx="5" cy="3" r="1.3"></circle><circle cx="11" cy="3" r="1.3"></circle>' +
-  '<circle cx="5" cy="8" r="1.3"></circle><circle cx="11" cy="8" r="1.3"></circle>' +
-  '<circle cx="5" cy="13" r="1.3"></circle><circle cx="11" cy="13" r="1.3"></circle>' +
-  "</svg>";
+  '<span class="bp-modal-drag-grip" aria-hidden="true" title="Drag to move this window"></span>';
 function addModalDragGripIcon(headerEl) {
-  const titleEl = headerEl.firstElementChild;
-  if (!titleEl || titleEl.querySelector(".bp-modal-drag-grip")) return;
-  titleEl.insertAdjacentHTML("afterbegin", DRAG_GRIP_ICON_SVG);
+  if (headerEl.querySelector(".bp-modal-drag-grip")) return;
+  headerEl.classList.add("bp-modal-drag-host");
+  headerEl.insertAdjacentHTML("beforeend", DRAG_GRIP_ICON_SVG);
 }
 
 // Makes the compare modal draggable by its header, so the reader can slide
@@ -3585,6 +3577,25 @@ function positionFloatingMenu(icon, menu) {
   const maxTop = viewportBottom - menuRect.height - viewportPadding;
   top = Math.max(minTop, Math.min(top, maxTop));
 
+  // A long list fits neither under nor over the icon, so the clamp above
+  // lays it across the icon — which is the control that pins and closes it,
+  // so it must stay clickable. Put the menu beside the icon instead: to the
+  // right (the icons live in the left panel), or the left if that is where
+  // the room is. Same 2px gap as the vertical case, so the pointer can still
+  // cross from the icon onto a hover preview.
+  const coversAnchor =
+    top < anchorRect.bottom + window.scrollY &&
+    top + menuRect.height > anchorRect.top + window.scrollY;
+  if (coversAnchor) {
+    const rightOf = anchorRect.right + window.scrollX + gap;
+    const leftOf = anchorRect.left + window.scrollX - menuRect.width - gap;
+    if (rightOf + menuRect.width <= viewportRight - viewportPadding) {
+      left = rightOf;
+    } else if (leftOf >= viewportLeft + viewportPadding) {
+      left = leftOf;
+    }
+  }
+
   const minLeft = viewportLeft + viewportPadding;
   const maxLeft = viewportRight - menuRect.width - viewportPadding;
   left = Math.max(minLeft, Math.min(left, maxLeft));
@@ -4738,6 +4749,72 @@ function formatVerseParam(verseStart, verseEnd) {
     : String(verseStart);
 }
 
+// Pushes the history entry for a chapter (and optional verse range): the URL
+// plus the state object the popstate handler in js/app.js reads.
+function pushChapterHistory(bookId, chapterNum, verse) {
+  if (!window.history || !window.history.pushState) return;
+  const verseParam = verse
+    ? formatVerseParam(verse.verseStart, verse.verseEnd)
+    : null;
+  const state = {
+    bookId,
+    chapterNum,
+    verseStart: verseParam ? verse.verseStart : null,
+    verseEnd: verseParam ? verse.verseEnd || null : null,
+  };
+  window.history.pushState(
+    state,
+    "",
+    `?book=${bookId}&chapter=${chapterNum}${verseParam ? `&verse=${verseParam}` : ""}`,
+  );
+}
+
+// Follows a reference — { bookId, chapterNum, verseStart?, verseEnd? } — from
+// a cross-reference or a diagram node. When it points into the chapter that
+// is already showing, the chapter is NOT re-rendered: only the URL and the
+// highlight change. Re-rendering there is wasted work and visibly restarts
+// anything that animates on load (the "glory" label's burn), pulling the eye
+// away from the verse that was just asked for. Any other target loads its
+// chapter and highlights once that has rendered.
+function followVerseTarget(target) {
+  if (!target || !target.bookId || !target.chapterNum) return;
+  const verse = target.verseStart ? target : null;
+  const alreadyShowing =
+    verse &&
+    window._currentViewMode === "chapter" &&
+    window._currentBookId === target.bookId &&
+    window._currentChapterNum === target.chapterNum &&
+    !!document.querySelector(".bp-main .verse-text[data-verse]");
+  if (alreadyShowing) {
+    const verseParam = formatVerseParam(target.verseStart, target.verseEnd);
+    const current = new URLSearchParams(window.location.search);
+    // The same verse again adds no history entry.
+    if (
+      current.get("book") !== target.bookId ||
+      current.get("chapter") !== String(target.chapterNum) ||
+      current.get("verse") !== verseParam
+    ) {
+      pushChapterHistory(target.bookId, target.chapterNum, verse);
+    }
+    autoHighlightVerseRange(
+      target.chapterNum,
+      target.verseStart,
+      target.verseEnd,
+    );
+    return;
+  }
+  loadBibleChapter(target.bookId, target.chapterNum, true, verse);
+  if (verse) {
+    setTimeout(() => {
+      autoHighlightVerseRange(
+        target.chapterNum,
+        target.verseStart,
+        target.verseEnd,
+      );
+    }, 500);
+  }
+}
+
 // `verse` is an optional { verseStart, verseEnd } for navigations that will
 // highlight a verse range (jump box, cross-reference, deep link). It's written
 // into the pushed URL and history state so reload/back/forward and Copy Link
@@ -4760,22 +4837,7 @@ async function loadBibleChapter(
   // Push state for browser navigation only if not handling popstate
   // Update book scrollbar selection
   if (window.updateBookScrollbar) window.updateBookScrollbar(bookId);
-  if (pushState && window.history && window.history.pushState) {
-    const verseParam = verse
-      ? formatVerseParam(verse.verseStart, verse.verseEnd)
-      : null;
-    const state = {
-      bookId,
-      chapterNum,
-      verseStart: verseParam ? verse.verseStart : null,
-      verseEnd: verseParam ? verse.verseEnd || null : null,
-    };
-    window.history.pushState(
-      state,
-      "",
-      `?book=${bookId}&chapter=${chapterNum}${verseParam ? `&verse=${verseParam}` : ""}`,
-    );
-  }
+  if (pushState) pushChapterHistory(bookId, chapterNum, verse);
   const main = document.querySelector(".bp-main");
   const aside = document.querySelector(".bp-sidebar--right");
   if (!main) return;
@@ -5094,21 +5156,7 @@ async function loadBibleChapter(
       function openChapterTopicReference(reference) {
         const details = parseReferenceDetails(reference);
         if (!details || !details.bookId || !details.chapterNum) return;
-        loadBibleChapter(
-          details.bookId,
-          details.chapterNum,
-          true,
-          details.verseStart ? details : null,
-        );
-        if (details.verseStart) {
-          setTimeout(() => {
-            autoHighlightVerseRange(
-              details.chapterNum,
-              details.verseStart,
-              details.verseEnd,
-            );
-          }, 500);
-        }
+        followVerseTarget(details);
       }
 
       function pinTopicButton(btn) {
@@ -5184,6 +5232,7 @@ async function loadBibleChapter(
           type = "outline";
         }
         if (btn) {
+          btn._topicEntry = topic;
           btn.onclick = () => {
             const isActive = btn.classList.contains("active");
             topicBar
