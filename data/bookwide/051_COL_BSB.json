@@ -91,6 +91,10 @@
     {
       "highlight": "mystery",
       "text": ["mystery"]
+    },
+    {
+      "highlight": "Epaphras",
+      "text": ["Epaphras"]
     }
   ]
 }

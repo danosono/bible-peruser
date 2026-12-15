@@ -185,6 +185,17 @@
         "emphasis": []
       },
       {
+        "label": "Colossae (Map)",
+        "verses": ["2"],
+        "emphasis": ["Colossae"],
+        "links": [
+          {
+            "label": "Bible Places - Colossae",
+            "url": "https://bibleplaces.gospelgo.org/?place=colossae_305&ref=Col.1"
+          }
+        ]
+      },
+      {
         "highlight": "Hope",
         "text": ["hope"]
       },
@@ -203,6 +214,17 @@
         "outline": "Alive with Christ",
         "verses": ["6-23"],
         "references": ["Ephesians 2:1–10"]
+      },
+      {
+        "label": "Laodicea (Map)",
+        "verses": ["1"],
+        "emphasis": ["Laodicea"],
+        "links": [
+          {
+            "label": "Bible Places - Laodicea & Colossae",
+            "url": "https://bibleplaces.gospelgo.org/?places=colossae_305%2Claodicea_716"
+          }
+        ]
       },
       {
         "label": "treasures",
@@ -455,14 +477,20 @@
           "Psalms 27:5",
           "Psalms 31:20",
           "Psalms 62:5-8",
+          "Psalms 91:1",
           "Isaiah 49:2",
           "John 10:28-29",
+          "Ephesians 2:5-6",
+          "Philippians 3:20",
           "Colossians 3:3",
+          "1 John 4:15-16",
           "Christ is your life",
           "John 1:4",
           "John 7:37-39",
           "John 11:25-26",
           "John 14:6",
+          "John 14:19-20",
+          "Romans 6:8",
           "Galatians 2:20",
           "Philippians 1:21",
           "Colossians 3:4",
@@ -1156,6 +1184,17 @@
         "verses": ["13-16"],
         "references": ["Revelation 3:14-22"],
         "emphasis": ["Laodicea"]
+      },
+      {
+        "label": "Laodicea and Hierapolis (Map)",
+        "verses": ["13"],
+        "emphasis": ["Laodicea", "Hierapolis"],
+        "links": [
+          {
+            "label": "Bible Places - Laodicea and Hierapolis",
+            "url": "https://bibleplaces.gospelgo.org/?places=colossae_305%2Claodicea_716%2Chierapolis_569"
+          }
+        ]
       },
       {
         "highlight": "Action",
