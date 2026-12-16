@@ -346,6 +346,8 @@ html.bp-busy button {
      above, emphasis green/orange below, and the blue verse highlight. */
   --search-highlight-2: #6fdcff;
   --search-highlight-3: #ff9be3;
+  /* A highlight entry's second color (its `text2` phrases). */
+  --search-highlight-text2: var(--emphasis2-highlight);
   --emphasis-highlight: #26ff7b;
   --emphasis2-highlight: #ff8a4c;
   /* Footer Top words, by rank — the same five colors, reused (see
@@ -1831,6 +1833,10 @@ footer {
 }
 .search-highlight--3 {
   --search-highlight: var(--search-highlight-3);
+}
+/* A highlight entry's `text2` phrases, set against its yellow `text`. */
+.search-highlight--text2 {
+  --search-highlight: var(--search-highlight-text2);
 }
 .search-highlight {
   color: var(--search-highlight);

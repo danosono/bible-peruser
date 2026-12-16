@@ -403,6 +403,20 @@ function normalizePhraseEntries(entries) {
   return out.sort((a, b) => b.phrase.length - a.phrase.length);
 }
 
+// Phrase entries for one active highlight button: `text` in the usual yellow,
+// the optional `text2` in a second color to set against it. Shared by chapter
+// view and Entire Book.
+function highlightButtonEntries(btn) {
+  const toEntries = (phrases, className) =>
+    (Array.isArray(phrases) ? phrases : [])
+      .filter(Boolean)
+      .map((phrase) => ({ phrase, className, scopeVerseKeys: null }));
+  return [
+    ...toEntries(btn._highlightPhrases, "search-highlight"),
+    ...toEntries(btn._highlight2Phrases, "search-highlight search-highlight--text2"),
+  ];
+}
+
 // ─── Chiasm viewer ──────────────────────────────────────────────────────
 // A chiasm is a mirrored literary structure (A, B, ..., X, ..., B, A) that
 // some chapters/books have. Entries live alongside outline/label/highlight
@@ -5273,12 +5287,7 @@ async function loadBibleChapter(
           highlightBar
             .querySelectorAll(".topic-highlight-btn.active")
             .forEach((activeBtn) => {
-              const arr = Array.isArray(activeBtn._highlightPhrases)
-                ? activeBtn._highlightPhrases
-                : [];
-              arr.forEach((p) => {
-                if (p) entries.push({ phrase: p, className: "search-highlight", scopeVerseKeys: null });
-              });
+              entries.push(...highlightButtonEntries(activeBtn));
             });
         }
         if (typedHighlights) entries.push(...typedHighlights.entries());
@@ -5346,11 +5355,17 @@ async function loadBibleChapter(
         const highlightLabel =
           typeof topic.highlight === "string" ? topic.highlight.trim() : "";
         const highlightPhrases = normalizePhraseList(topic.text);
-        if (highlightLabel && highlightPhrases.length && highlightBar) {
+        const highlight2Phrases = normalizePhraseList(topic.text2);
+        if (
+          highlightLabel &&
+          (highlightPhrases.length || highlight2Phrases.length) &&
+          highlightBar
+        ) {
           const btn = document.createElement("button");
           btn.appendChild(document.createTextNode(highlightLabel));
           btn.className = "topic-btn topic-highlight-btn";
           btn._highlightPhrases = highlightPhrases;
+          btn._highlight2Phrases = highlight2Phrases;
           btn.onclick = () => {
             const stickyToggle = document.getElementById(
               "sticky-highlight-toggle",
@@ -6293,12 +6308,7 @@ async function loadBibleBook(bookId = "MAT", options = {}) {
         bookHighlightBar
           .querySelectorAll(".topic-highlight-btn.active")
           .forEach((activeBtn) => {
-            (Array.isArray(activeBtn._highlightPhrases)
-              ? activeBtn._highlightPhrases
-              : []
-            ).forEach((p) => {
-              if (p) entries.push({ phrase: p, className: "search-highlight", scopeVerseKeys: null });
-            });
+            entries.push(...highlightButtonEntries(activeBtn));
           });
       }
       if (bookTypedHighlights) entries.push(...bookTypedHighlights.entries());
@@ -6545,11 +6555,13 @@ async function loadBibleBook(bookId = "MAT", options = {}) {
           const label =
             typeof entry?.highlight === "string" ? entry.highlight.trim() : "";
           const phrases = normalizePhraseList(entry?.text);
-          if (!label || !phrases.length) return;
+          const phrases2 = normalizePhraseList(entry?.text2);
+          if (!label || (!phrases.length && !phrases2.length)) return;
           const btn = document.createElement("button");
           btn.appendChild(document.createTextNode(label));
           btn.className = "topic-btn topic-highlight-btn";
           btn._highlightPhrases = phrases;
+          btn._highlight2Phrases = phrases2;
           btn.onclick = () => {
             const stickyToggle = document.getElementById(
               "sticky-highlight-toggle",
