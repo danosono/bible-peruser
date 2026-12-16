@@ -97,6 +97,74 @@
       "text": ["Epaphras"]
     },
     {
+      "highlight": "In / With Christ",
+      "text": [
+        "in Christ",
+        "in Him",
+        "in whom",
+        "through Him",
+        "with Christ",
+        "buried with Him",
+        "raised with Him",
+        "appear with Him",
+        "Christ in you"
+      ]
+    },
+    {
+      "highlight": "Thankfulness",
+      "text": ["thank", "thanks", "thankful", "thankfulness", "gratitude"]
+    },
+    {
+      "highlight": "Fullness",
+      "text": [
+        "fill you",
+        "fill up",
+        "fully proclaim",
+        "glorious riches",
+        "filled with the full riches of complete understanding",
+        "made complete in Christ",
+        "richly",
+        "fully assured",
+        "complete the ministry"
+      ],
+      "text3": ["fullness"]
+    },
+    {
+      "highlight": "Wisdom and Knowledge",
+      "text": ["wisdom", "knowledge", "understanding", "understood"],
+      "text2": ["appearance of wisdom"]
+    },
+    {
+      "highlight": "Prayer",
+      "text": ["pray", "prayer", "praying"]
+    },
+    {
+      "highlight": "Paul’s Suffering",
+      "text": [
+        "my sufferings for you",
+        "what is lacking in regard to Christ’s afflictions",
+        "I also labor, striving",
+        "how much I am struggling for you",
+        "I am in chains",
+        "My fellow prisoner",
+        "Remember my chains"
+      ]
+    },
+    {
+      "highlight": "Head and Body",
+      "text": [
+        "the head of the body, the church",
+        "His body, which is the church",
+        "the head over every ruler and authority",
+        "the head, from whom the whole body, supported and knit together by its joints and ligaments",
+        "members of one body"
+      ]
+    },
+    {
+      "highlight": "All / Every",
+      "text": [" all", " every", " everyone", " everything"]
+    },
+    {
       "highlight": "Faith v/s Effort",
       "text": [
         "qualified you to share in the inheritance",
@@ -128,6 +196,61 @@
         "appearance of wisdom",
         "self-prescribed worship, their false humility, and their harsh treatment of the body",
         "of no value against the indulgence of the flesh"
+      ]
+    },
+    {
+      "highlight": "New Self v/s Old Self",
+      "text": [
+        "raised with Him",
+        "raised with Christ",
+        "put on the new self, which is being renewed in knowledge in the image of its Creator",
+        "clothe yourselves with hearts of compassion, kindness, humility, gentleness, and patience",
+        "Bear with one another and forgive",
+        "put on love, which is the bond of perfect unity"
+      ],
+      "text2": [
+        "your sinful nature",
+        "your earthly nature: sexual immorality, impurity, lust, evil desires, and greed, which is idolatry",
+        "anger, rage, malice, slander, and filthy language",
+        "lie to one another",
+        "the old self with its practices"
+      ]
+    },
+    {
+      "highlight": "Now v/s Before",
+      "text": [
+        "brought us into the kingdom of His beloved Son",
+        "now He has reconciled you",
+        "God made you alive with Christ",
+        "your life is now hidden with Christ in God",
+        "now you must put aside all such things as these"
+      ],
+      "text2": [
+        "the dominion of darkness",
+        "Once you were alienated from God and were hostile in your minds, engaging in evil deeds",
+        "When you were dead in your trespasses and in the uncircumcision of your sinful nature",
+        "as though you still belonged to the world",
+        "When you lived among them, you also used to walk in these ways"
+      ]
+    },
+    {
+      "highlight": "Things Above v/s Earthly",
+      "text": [
+        "hope stored up for you in heaven",
+        "strive for the things above, where Christ is seated at the right hand of God",
+        "Set your minds on things above",
+        "hidden with Christ in God",
+        "you also will appear with Him in glory",
+        "an inheritance from the Lord",
+        "a Master in heaven"
+      ],
+      "text2": [
+        "the spiritual forces of the world",
+        "belonged to the world",
+        "will all perish with use",
+        "earthly things",
+        "your earthly nature",
+        "earthly masters"
       ]
     }
   ]

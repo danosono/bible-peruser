@@ -348,6 +348,9 @@ html.bp-busy button {
   --search-highlight-3: #ff9be3;
   /* A highlight entry's second color (its `text2` phrases). */
   --search-highlight-text2: var(--emphasis2-highlight);
+  /* …and its third (`text3`): violet, for something set apart. */
+  --search-highlight-text3: #ecdcff;
+  --search-highlight-text3-fill: rgba(150, 70, 255, 0.65);
   --emphasis-highlight: #26ff7b;
   --emphasis2-highlight: #ff8a4c;
   /* Footer Top words, by rank — the same five colors, reused (see
@@ -1837,6 +1840,15 @@ footer {
 /* A highlight entry's `text2` phrases, set against its yellow `text`. */
 .search-highlight--text2 {
   --search-highlight: var(--search-highlight-text2);
+}
+/* …and its `text3` phrases, set apart from both. */
+.search-highlight--text3 {
+  --search-highlight: var(--search-highlight-text3);
+  /* Violet is a dark hue: as text color alone it looks dull beside the yellow,
+     and lightened enough to match it turns nearly white. So the fill carries
+     the color, in every view — !important keeps the dense/overview/blue-verse
+     rules below from swapping in their faint tint or none. */
+  background: var(--search-highlight-text3-fill) !important;
 }
 .search-highlight {
   color: var(--search-highlight);

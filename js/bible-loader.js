@@ -404,8 +404,8 @@ function normalizePhraseEntries(entries) {
 }
 
 // Phrase entries for one active highlight button: `text` in the usual yellow,
-// the optional `text2` in a second color to set against it. Shared by chapter
-// view and Entire Book.
+// the optional `text2` (orange) to set against it, the optional `text3` (violet)
+// to set something apart. Shared by chapter view and Entire Book.
 function highlightButtonEntries(btn) {
   const toEntries = (phrases, className) =>
     (Array.isArray(phrases) ? phrases : [])
@@ -414,6 +414,7 @@ function highlightButtonEntries(btn) {
   return [
     ...toEntries(btn._highlightPhrases, "search-highlight"),
     ...toEntries(btn._highlight2Phrases, "search-highlight search-highlight--text2"),
+    ...toEntries(btn._highlight3Phrases, "search-highlight search-highlight--text3"),
   ];
 }
 
@@ -5356,9 +5357,10 @@ async function loadBibleChapter(
           typeof topic.highlight === "string" ? topic.highlight.trim() : "";
         const highlightPhrases = normalizePhraseList(topic.text);
         const highlight2Phrases = normalizePhraseList(topic.text2);
+        const highlight3Phrases = normalizePhraseList(topic.text3);
         if (
           highlightLabel &&
-          (highlightPhrases.length || highlight2Phrases.length) &&
+          (highlightPhrases.length || highlight2Phrases.length || highlight3Phrases.length) &&
           highlightBar
         ) {
           const btn = document.createElement("button");
@@ -5366,6 +5368,7 @@ async function loadBibleChapter(
           btn.className = "topic-btn topic-highlight-btn";
           btn._highlightPhrases = highlightPhrases;
           btn._highlight2Phrases = highlight2Phrases;
+          btn._highlight3Phrases = highlight3Phrases;
           btn.onclick = () => {
             const stickyToggle = document.getElementById(
               "sticky-highlight-toggle",
@@ -6556,12 +6559,14 @@ async function loadBibleBook(bookId = "MAT", options = {}) {
             typeof entry?.highlight === "string" ? entry.highlight.trim() : "";
           const phrases = normalizePhraseList(entry?.text);
           const phrases2 = normalizePhraseList(entry?.text2);
-          if (!label || (!phrases.length && !phrases2.length)) return;
+          const phrases3 = normalizePhraseList(entry?.text3);
+          if (!label || (!phrases.length && !phrases2.length && !phrases3.length)) return;
           const btn = document.createElement("button");
           btn.appendChild(document.createTextNode(label));
           btn.className = "topic-btn topic-highlight-btn";
           btn._highlightPhrases = phrases;
           btn._highlight2Phrases = phrases2;
+          btn._highlight3Phrases = phrases3;
           btn.onclick = () => {
             const stickyToggle = document.getElementById(
               "sticky-highlight-toggle",
