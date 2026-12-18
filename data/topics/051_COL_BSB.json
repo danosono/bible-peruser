@@ -142,7 +142,7 @@
             "url": "https://bible-explorer.gospelgo.org/?dataset=bsb-topics&topic=Gentiles"
           },
           {
-            "label": "Bible Explorer: Custome topics -Gentiles",
+            "label": "Bible Explorer: Custom topics -Gentiles",
             "url": "https://bible-explorer.gospelgo.org/?dataset=custom&topic=Gentiles+brought+in"
           }
         ]
@@ -323,7 +323,7 @@
         ]
       },
       {
-        "label": "world's  rules",
+        "label": "world's rules",
         "verses": ["20-23"],
         "emphasis": [
           "world",
@@ -369,10 +369,10 @@
           "Colossians 3:3-4",
           "1 Peter 1:3",
           "- and again in the last day:",
-          "John 6:40",
+          "John 6:39-40",
           "John 6:44",
           "John 6:54",
-          "John 6:63"
+          "John 6:63 (Spirit gives life)"
         ],
         "emphasis": ["raised with Christ"]
       },
@@ -381,7 +381,6 @@
         "verses": ["1"],
         "references": [
           "Psalms 110:1",
-          "Psalms 110:5",
           "Daniel 7:9",
           "Daniel 7:13-14",
           "Matthew 26:64",
@@ -464,8 +463,14 @@
           "have put on the new self"
         ],
         "note": [
-          "If we die, we need a new life",
-          "Similar to Adam and Eve eating from the tree of knowledge of good and evil, they didn't die immediately physically but they did spiritually. They died a separation from life which is our condition, so we need to die a separation from our old life and be raised up with Christ, born again"
+          "**Implications:** Dying, the old self and the new self bring up new questions: what must die and why, and what does it mean to be raised with Christ.",
+          "**What was lost:** Adam and Eve had physical life and spiritual life with God. The day they sinned, their bodies lived on, but they lost the closeness they had with Him in the garden, and access to the tree of life (Genesis 2:17, 3:22-24). God still spoke with them and cared for them (Genesis 3:9, 3:21), but sin now stood between them. Physical death came later (Genesis 5:5).",
+          "**Our condition:** We have physical life, but without Christ we are spiritually dead in our sins (Colossians 2:13, Ephesians 2:1).",
+          "**What Jesus gives:** He reverses it. He removes the barrier between us and God, forgives our sins and makes us alive with Him (Colossians 1:21-22, 2:13, Ephesians 2:13-18). We can have a relationship with God now, and one day what was lost in the garden will be restored: God living with His people, and the tree of life (Revelation 21:3, 22:1-4).",
+          "**What must die:** Not the body, but the old self: our old life ruled by sin, apart from God (Romans 6:6-11). Through faith we are joined to Christ in His death and raised with Him (Colossians 2:12).",
+          "**Done once:** “You died” (v. 3). We are born of the Spirit, and given eternal life (John 3:3-6, 10:28, 1 Peter 1:23).",
+          "**Done daily:** “Put to death” (v. 5). This works like a seesaw: the more we indulge the flesh, the less we experience that new life; the more we die to the old way, the more we experience the new life (Romans 8:13, Galatians 5:16-17, 6:8). The seesaw is about how we live, not whether we are His.",
+          "**Both are God’s gift:** We cannot do either one on our own. Christ Himself did the first (Colossians 2:11-13, Ephesians 2:8-9), and the second is “by the Spirit” (Romans 8:13). We do take part, but it is God who works in us, giving both the desire and the strength (Philippians 2:12-13, Colossians 1:29). That is a relief to anyone worn out from trying alone (Romans 7:18-25, Matthew 11:28-30)."
         ]
       },
       {
@@ -857,7 +862,6 @@
           "Acts 2:42",
           "Acts 5:42",
           "Romans 12:7",
-          "Romans 15:14",
           "1 Corinthians 12:28",
           "Ephesians 4:11-12",
           "1 Timothy 3:2",
@@ -870,6 +874,7 @@
           "Proverbs 9:8",
           "Proverbs 27:5-6",
           "Acts 20:31",
+          "Romans 15:14",
           "1 Corinthians 4:14",
           "Galatians 6:1",
           "Ephesians 4:15",
@@ -945,10 +950,8 @@
           "Revelation 3:8",
           "Revelation 3:12",
           "Revelation 11:18",
-          "Revelation 13:6",
           "Revelation 14:1",
           "Revelation 15:4",
-          "Revelation 16:9",
           "Revelation 19:11-16",
           "Revelation 22:3-4"
         ],
@@ -1033,10 +1036,10 @@
       {
         "label": "no favoritism",
         "verses": ["22-25"],
-        "references": [],
+        "references": ["Ephesians 6:9"],
         "emphasis": ["no favoritism"],
         "note": [
-          "Don't think you can get away with poor behavior (as a servant/slave) just because you follow Jesus."
+          "Don't think you can get away with poor behavior either as a servant/slave, or as a master (see first verse of next chaper, Colossians 4:1) just because you follow Jesus."
         ]
       }
     ],
@@ -1076,9 +1079,9 @@
         "note": ["See end of previouis chapter (Colossians 3:22-25)"]
       },
       {
-        "label": "Paul's Jewish helpers",
-        "verses": ["7-11"],
-        "emphasis": ["Tychicus", "Onesimus", "Aristarchus", "Mark", "Justus"]
+        "label": "Paul's Gentile fellows",
+        "verses": ["7-9", "12-14"],
+        "emphasis": ["Tychicus", "Onesimus", "Epaphras", "Luke", "Demas"]
       },
       {
         "label": "Tychicus",
@@ -1099,42 +1102,6 @@
         "verses": ["9"],
         "references": ["Philemon 1:10"],
         "emphasis": ["Onesimus"]
-      },
-      {
-        "label": "Aristarchus",
-        "verses": ["10-11"],
-        "level": 2,
-        "references": ["Acts 19:29", "Acts 20:4", "Acts 27:2"],
-        "emphasis": ["Aristarchus"]
-      },
-      {
-        "label": "John Mark",
-        "level": 2,
-        "verses": ["10-11"],
-        "references": [
-          "Mark 14:51-52",
-          "Acts 12:12-13",
-          "Acts 12:25",
-          "Acts 13:5",
-          "Acts 13:13",
-          "Acts 15:37-40",
-          "Colossians 4:10",
-          "2 Timothy 4:11",
-          "Philemon 1:24",
-          "1 Peter 5:13"
-        ],
-        "emphasis": ["Mark"]
-      },
-      {
-        "label": "Justus",
-        "level": 2,
-        "verses": ["10-11"],
-        "emphasis": ["Jesus, who is called Justus"]
-      },
-      {
-        "label": "Paul's Gentile helpers",
-        "verses": ["12-14"],
-        "emphasis": ["Epaphras", "Luke", "Demas"]
       },
       {
         "label": "Epaphras",
@@ -1167,6 +1134,42 @@
         "verses": ["14"],
         "references": ["Colossians 4:14", "2 Timothy 4:10", "Philemon 1:24"],
         "emphasis": ["Demas"]
+      },
+      {
+        "label": "Paul's Jewish fellows",
+        "verses": ["10-11"],
+        "emphasis": ["Aristarchus", "Mark", "Justus"]
+      },
+      {
+        "label": "Aristarchus",
+        "verses": ["10-11"],
+        "level": 2,
+        "references": ["Acts 19:29", "Acts 20:4", "Acts 27:2"],
+        "emphasis": ["Aristarchus"]
+      },
+      {
+        "label": "John Mark",
+        "level": 2,
+        "verses": ["10-11"],
+        "references": [
+          "Mark 14:51-52 (could be John Mark)",
+          "Acts 12:12-13",
+          "Acts 12:25",
+          "Acts 13:5",
+          "Acts 13:13",
+          "Acts 15:37-40",
+          "Colossians 4:10",
+          "2 Timothy 4:11",
+          "Philemon 1:24",
+          "1 Peter 5:13"
+        ],
+        "emphasis": ["Mark"]
+      },
+      {
+        "label": "Justus",
+        "level": 2,
+        "verses": ["10-11"],
+        "emphasis": ["Jesus, who is called Justus"]
       },
       {
         "label": "Nympha",
