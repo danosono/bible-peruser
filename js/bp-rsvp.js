@@ -25,19 +25,38 @@ const LS_CHUNK = "bpRsvpChunk";
 const LS_FULL = "bpRsvpFull";
 const LS_STOP = "bpRsvpStopAtEnd";
 const LS_BLINK = "bpRsvpBlink";
-const LS_BLINK_SLOW = "bpRsvpBlinkSlow";
-// Blink pauses. Reading one word at a time holds the eyes open — nobody
-// blinks when a blink costs a word — so the reader makes room for it: about
-// every N seconds of play the word gives way to a closed-eye mark for
-// BLINK_MS — or BLINK_SLOW_MS when the reader picks "Slow", time enough to
-// close the eyes and open them again, which dry eyes ask for. It comes at the end of a phrase (where there is a beat anyway),
-// or is forced once it is BLINK_LATE_FACTOR overdue, so it stays regular
-// enough to be expected. 0 is off.
+const LS_BLINK_MS = "bpRsvpBlinkMs";
+// Before the length slider there was a Quick / Slow pair; read once so a
+// reader who had picked Slow keeps a long pause.
+const LS_BLINK_SLOW_OLD = "bpRsvpBlinkSlow";
+const LS_MODE = "bpRsvpMode";
+// Blink pauses. Reading at a set pace holds the eyes open — nobody blinks
+// when a blink costs a word — so the reader makes room for it: about every
+// N seconds of play the word gives way to a closed-eye mark. How long is the
+// reader's call (the Blink slider, BLINK_MS_MIN–BLINK_MS_MAX): half a second
+// is a quick blink, a second or more is time to close the eyes and open them
+// again, which dry eyes ask for. It comes at the end of a phrase (where
+// there is a beat anyway), or is forced once it is BLINK_LATE_FACTOR
+// overdue, so it stays regular enough to be expected. 0 is off.
 const BLINK_OPTIONS = [0, 5, 10, 20];
 const BLINK_DEFAULT = 10;
-const BLINK_MS = 450;
-const BLINK_SLOW_MS = 1500;
+const BLINK_MS_MIN = 500;
+const BLINK_MS_MAX = 3000;
+const BLINK_MS_STEP = 100;
+const BLINK_MS_DEFAULT = 500;
+const BLINK_MS_OLD_SLOW = 1500;
+// From this length up the eyes were really closed, so reading eases back in
+// afterwards the way it does after Play.
+const BLINK_RAMP_FROM_MS = 1000;
 const BLINK_LATE_FACTOR = 1.3;
+// "On page" mode marks the current word in the page's own text instead of
+// showing it in the window. It is painted with the CSS Custom Highlight API
+// (ranges, no DOM changes), because the page rewrites verse spans whenever
+// its own highlights change; without that API the mode is not offered.
+const PAGE_MODE_OK =
+  typeof Highlight === "function" && typeof CSS !== "undefined" && !!CSS.highlights;
+const HL_WORD = "bp-pacer-word";
+const HL_REST = "bp-pacer-rest";
 // Fixed part of a chapter heading card's dwell (the rest scales with wpm).
 const HEADING_MS = 1400;
 // Chunks longer than this are never merged — a 3-word chunk of long words
@@ -302,8 +321,16 @@ async function openRsvpReader() {
   // reader is a chance to blink too), and whether one is showing now.
   let blinkAcc = 0;
   let blinking = false;
-  let blinkSlow = lsGet(LS_BLINK_SLOW) === "1";
-  const blinkMs = () => (blinkSlow ? BLINK_SLOW_MS : BLINK_MS);
+  let blinkMsValue = parseInt(lsGet(LS_BLINK_MS), 10);
+  if (!Number.isFinite(blinkMsValue)) {
+    blinkMsValue = lsGet(LS_BLINK_SLOW_OLD) === "1" ? BLINK_MS_OLD_SLOW : BLINK_MS_DEFAULT;
+  }
+  blinkMsValue = clamp(blinkMsValue, BLINK_MS_MIN, BLINK_MS_MAX);
+  const blinkMs = () => blinkMsValue;
+  // "On page" mode (see PAGE_MODE_OK), and the page load it is waiting on
+  // when the reader has moved to a chapter the page is not showing.
+  let pageMode = PAGE_MODE_OK && lsGet(LS_MODE) === "page";
+  let pageNav = null;
 
   let bookId = startPos.bookId;
   let chapterNum = startPos.chapterNum;
@@ -514,28 +541,48 @@ async function openRsvpReader() {
     blinkSegs.appendChild(b);
     return b;
   });
-  const blinkLenSegs = document.createElement("span");
-  blinkLenSegs.className = "bp-rsvp__segs";
-  const blinkLenBtns = [
-    ["Quick", false, "A quick blink: about half a second"],
-    [
-      "Slow",
-      true,
-      "Time to close your eyes and open them again: a little over a second",
-    ],
-  ].map(([text, slow, tip]) => {
-    const b = document.createElement("button");
-    b.type = "button";
-    b.className = "bp-rsvp__seg";
-    b.textContent = text;
-    b.title = tip;
-    b.addEventListener("click", () => setBlinkSlow(slow));
-    blinkLenSegs.appendChild(b);
-    return b;
-  });
-  blinkWrap.append(blinkCaption, blinkSegs, blinkLenSegs);
+  const blinkLen = document.createElement("input");
+  blinkLen.type = "range";
+  blinkLen.className = "bp-rsvp__slider bp-rsvp__slider--short";
+  blinkLen.min = String(BLINK_MS_MIN);
+  blinkLen.max = String(BLINK_MS_MAX);
+  blinkLen.step = String(BLINK_MS_STEP);
+  blinkLen.value = String(blinkMsValue);
+  blinkLen.setAttribute("aria-label", "Length of the blink pause");
+  blinkLen.title =
+    "How long the pause lasts: half a second is a quick blink; a second or more is time to close your eyes and open them again";
+  const blinkLenValue = document.createElement("span");
+  blinkLenValue.className = "bp-rsvp__blink-value";
+  blinkLen.addEventListener("input", () => setBlinkMs(parseInt(blinkLen.value, 10)));
+  blinkWrap.append(blinkCaption, blinkSegs, blinkLen, blinkLenValue);
 
-  controls.append(transport, speedWrap, chunkWrap, stopWrap, blinkWrap);
+  const modeWrap = document.createElement("div");
+  modeWrap.className = "bp-rsvp__chunk bp-rsvp__mode";
+  modeWrap.setAttribute("role", "group");
+  modeWrap.setAttribute("aria-label", "Where the words are shown");
+  const modeCaption = document.createElement("span");
+  modeCaption.className = "bp-rsvp__caption";
+  modeCaption.textContent = "Show";
+  const modeSegs = document.createElement("span");
+  modeSegs.className = "bp-rsvp__segs";
+  const modeWordBtn = document.createElement("button");
+  modeWordBtn.type = "button";
+  modeWordBtn.className = "bp-rsvp__seg";
+  modeWordBtn.textContent = "In window";
+  modeWordBtn.title = "Show the words here in this window, one to three at a time";
+  const modePageBtn = document.createElement("button");
+  modePageBtn.type = "button";
+  modePageBtn.className = "bp-rsvp__seg";
+  modePageBtn.textContent = "On page";
+  modePageBtn.title =
+    "Mark each word on the page itself, at the same pace, so you can see where you are in the chapter";
+  modeWordBtn.addEventListener("click", () => setPageMode(false));
+  modePageBtn.addEventListener("click", () => setPageMode(true));
+  modeSegs.append(modeWordBtn, modePageBtn);
+  modeWrap.append(modeCaption, modeSegs);
+  if (!PAGE_MODE_OK) modeWrap.style.display = "none";
+
+  controls.append(transport, modeWrap, speedWrap, chunkWrap, stopWrap, blinkWrap);
   modal.appendChild(controls);
 
   const hint = document.createElement("div");
@@ -677,7 +724,186 @@ async function openRsvpReader() {
     const line = `${parts.join(" · ")} at ${wpm} wpm`;
     timeEl.textContent = line.charAt(0).toUpperCase() + line.slice(1);
   }
+  // ── "On page" mode ──
+  // The current word is found in the page's own verse spans by position:
+  // the spans' text (several spans when Entire Book splits a verse into
+  // lines) is tokenised exactly as verseWords() tokenises the verse, so word
+  // n of the item is word n on the page. Worked out per verse and thrown
+  // away as soon as the page rewrites those spans (its text nodes drop out
+  // of the document whenever its own highlights re-render).
+  let pageVerse = null;
+  function pageVerseWords(chapterN, verseN) {
+    const key = `${chapterN}:${verseN}`;
+    if (
+      pageVerse &&
+      pageVerse.key === key &&
+      pageVerse.bookId === bookId &&
+      pageVerse.segs.every((seg) => seg.node.isConnected)
+    ) {
+      return pageVerse;
+    }
+    pageVerse = null;
+    const main = document.querySelector(".bp-main");
+    if (!main) return null;
+    const els = main.querySelectorAll(`.verse-text[data-verse-key='${key}']`);
+    if (!els.length) return null;
+    const segs = [];
+    let text = "";
+    els.forEach((el, i) => {
+      if (i) text += " ";
+      const walker = document.createTreeWalker(el, NodeFilter.SHOW_TEXT);
+      let node;
+      while ((node = walker.nextNode())) {
+        segs.push({ node, start: text.length });
+        text += node.nodeValue;
+      }
+    });
+    if (!segs.length) return null;
+    const words = [];
+    const re = /\S+/g;
+    let m;
+    while ((m = re.exec(text))) {
+      // Same em-dash split as verseWords(): "Jabez—the" is two words.
+      let from = 0;
+      for (let i = 0; i < m[0].length; i++) {
+        if (m[0][i] === "—") {
+          words.push([m.index + from, m.index + i + 1]);
+          from = i + 1;
+        }
+      }
+      if (from < m[0].length) words.push([m.index + from, m.index + m[0].length]);
+    }
+    pageVerse = { key, bookId, segs, words };
+    return pageVerse;
+  }
+  function pagePoint(pv, offset, isEnd) {
+    // An end offset belongs to the node holding the character before it.
+    const at = isEnd ? offset - 1 : offset;
+    let seg = pv.segs[0];
+    for (const candidate of pv.segs) {
+      if (candidate.start > at) break;
+      seg = candidate;
+    }
+    return [seg.node, Math.min(seg.node.nodeValue.length, offset - seg.start)];
+  }
+  function pageRange(item) {
+    const pv = pageVerseWords(item.chapter, item.verseN);
+    if (!pv) return null;
+    const first = pv.words[item.wordIdx];
+    const last = pv.words[item.wordIdx + item.wordCount - 1];
+    if (!first || !last) return null;
+    const range = document.createRange();
+    range.setStart(...pagePoint(pv, first[0], false));
+    range.setEnd(...pagePoint(pv, last[1], true));
+    return range;
+  }
+  function pageShowsReader() {
+    if (window._currentBookId !== bookId) return false;
+    return (
+      window._currentViewMode === "entireBook" ||
+      parseInt(window._currentChapterNum, 10) === chapterNum
+    );
+  }
+  // The reader has moved to a chapter the page is not showing: bring the
+  // page along, holding playback until its text is there.
+  function bringPageAlong() {
+    if (pageNav) return;
+    const inBook = window._currentViewMode === "entireBook";
+    const load = inBook ? window.loadBibleBook : window.loadBibleChapter;
+    if (typeof load !== "function") return;
+    clearTimer();
+    pageNav = Promise.resolve(
+      inBook ? load(bookId, { preserveOrigin: true }) : load(bookId, chapterNum, true),
+    )
+      .catch(() => {})
+      .then(() => {
+        pageNav = null;
+        // Our own navigation, not the reader's: keep onPageMutated from
+        // treating it as "the page went somewhere else".
+        pagePos = {
+          bookId: window._currentBookId,
+          chapterNum: window._currentChapterNum,
+          mode: window._currentViewMode,
+        };
+        if (!overlay.isConnected) return;
+        if (typeof window.updateBookScrollbar === "function") window.updateBookScrollbar(bookId);
+        paintPage();
+        if (playing) schedule();
+      });
+  }
+  // Scroll the page only when the word is out of sight — above the sticky
+  // chapter header, below the fold, or under this window.
+  function keepInView(range) {
+    const main = document.querySelector(".bp-main");
+    const r = range.getBoundingClientRect();
+    if (!main || !r.height) return;
+    const mr = main.getBoundingClientRect();
+    const hdr = main.querySelector(".bp-chapter-header");
+    const top = hdr ? Math.max(mr.top, hdr.getBoundingClientRect().bottom) : mr.top;
+    let bottom = mr.bottom;
+    const wr = modal.getBoundingClientRect();
+    if (wr.top > top && wr.top < bottom && r.right > wr.left && r.left < wr.right) {
+      bottom = wr.top;
+    }
+    if (r.top >= top + 2 && r.bottom <= bottom - 2) return;
+    const target = main.scrollTop + (r.top - top) - (bottom - top) * 0.3;
+    // Instant, not smooth: a smooth scroll is restarted by every word that
+    // lands while it is still running, and does not run at all in a tab
+    // that is not being painted.
+    main.scrollTop = Math.max(0, target);
+  }
+  function clearPagePaint() {
+    if (!PAGE_MODE_OK) return;
+    CSS.highlights.delete(HL_WORD);
+    CSS.highlights.delete(HL_REST);
+  }
+  function paintPage(noScroll) {
+    clearPagePaint();
+    if (!pageMode || finished || atChapterEnd) return;
+    const item = items[idx];
+    if (!item) return;
+    if (!pageShowsReader()) {
+      bringPageAlong();
+      return;
+    }
+    if (item.heading) return;
+    const range = pageRange(item);
+    if (!range) return;
+    // During a blink pause the word keeps a quieter mark, so the eye knows
+    // where to come back to.
+    CSS.highlights.set(blinking ? HL_REST : HL_WORD, new Highlight(range));
+    if (!noScroll) keepInView(range);
+  }
+  function renderMode() {
+    modal.classList.toggle("bp-rsvp-modal--page", pageMode);
+    overlay.classList.toggle("bp-rsvp-overlay--page", pageMode);
+    modeWordBtn.classList.toggle("active", !pageMode);
+    modeWordBtn.setAttribute("aria-pressed", pageMode ? "false" : "true");
+    modePageBtn.classList.toggle("active", pageMode);
+    modePageBtn.setAttribute("aria-pressed", pageMode ? "true" : "false");
+    // Fullscreen covers the page, which is the whole point of this mode.
+    fullBtn.style.display = pageMode ? "none" : "";
+    // A dragged window keeps its place, but must not hang off the bottom
+    // when switching modes makes it taller.
+    if (modal.style.position === "fixed") {
+      const r = modal.getBoundingClientRect();
+      if (r.bottom > window.innerHeight - 8) {
+        modal.style.top = `${Math.max(0, window.innerHeight - r.height - 8)}px`;
+      }
+    }
+  }
+  function setPageMode(on) {
+    on = !!on && PAGE_MODE_OK;
+    if (on === pageMode) return;
+    pageMode = on;
+    lsSet(LS_MODE, on ? "page" : "word");
+    if (on && isFull()) setFull(false, false);
+    renderMode();
+    render();
+  }
+
   function render() {
+    paintPage();
     const item = items[idx];
     const label = bookNames[bookId] || bookId;
     if (atChapterEnd) {
@@ -757,17 +983,18 @@ async function openRsvpReader() {
       b.classList.toggle("active", on);
       b.setAttribute("aria-pressed", on ? "true" : "false");
     });
-    // Quick / Slow has nothing to act on while blink pauses are off.
-    blinkLenBtns.forEach((b, i) => {
-      const on = (i === 1) === blinkSlow;
-      b.classList.toggle("active", on && blinkSec > 0);
-      b.setAttribute("aria-pressed", on ? "true" : "false");
-      b.disabled = blinkSec === 0;
-    });
+    blinkLen.value = String(blinkMsValue);
+    blinkLen.disabled = blinkSec === 0;
+    blinkLenValue.textContent = `${(blinkMsValue / 1000).toFixed(1)}s`;
+    blinkLenValue.classList.toggle("bp-rsvp__blink-value--off", blinkSec === 0);
   }
-  function setBlinkSlow(slow) {
-    blinkSlow = !!slow;
-    lsSet(LS_BLINK_SLOW, blinkSlow ? "1" : "0");
+  function setBlinkMs(ms) {
+    blinkMsValue = clamp(
+      Math.round((ms || BLINK_MS_DEFAULT) / BLINK_MS_STEP) * BLINK_MS_STEP,
+      BLINK_MS_MIN,
+      BLINK_MS_MAX,
+    );
+    lsSet(LS_BLINK_MS, blinkMsValue);
     renderBlink();
     if (!playing) renderTime();
   }
@@ -825,6 +1052,8 @@ async function openRsvpReader() {
   }
   function schedule() {
     clearTimer();
+    // Waiting for the page to show this chapter (see bringPageAlong).
+    if (pageNav) return;
     const item = items[idx];
     if (!item) return;
     const base = 60000 / wpm;
@@ -844,11 +1073,12 @@ async function openRsvpReader() {
       blinking = true;
       blinkAcc = 0;
       wordEl.classList.add("bp-rsvp__word--blink");
+      paintPage();
       timer = setTimeout(() => {
         blinking = false;
         wordEl.classList.remove("bp-rsvp__word--blink");
         // After eyes-closed time, ease back in like after Play.
-        if (blinkSlow) rampLeft = Math.max(rampLeft, 3);
+        if (blinkMs() >= BLINK_RAMP_FROM_MS) rampLeft = Math.max(rampLeft, 3);
         step();
       }, blinkMs());
       return;
@@ -1153,7 +1383,7 @@ async function openRsvpReader() {
       case "F":
         e.preventDefault();
         e.stopPropagation();
-        setFull(!isFull());
+        if (!pageMode) setFull(!isFull());
         return;
       case "Escape":
         e.preventDefault();
@@ -1185,6 +1415,7 @@ async function openRsvpReader() {
     if (pageCheck) return;
     pageCheck = setTimeout(() => {
       pageCheck = null;
+      if (pageNav) return;
       const now = {
         bookId: window._currentBookId,
         chapterNum: window._currentChapterNum,
@@ -1216,6 +1447,21 @@ async function openRsvpReader() {
   const mainEl = document.querySelector(".bp-main");
   const pageObserver = mainEl ? new MutationObserver(onPageMutated) : null;
   if (pageObserver) pageObserver.observe(mainEl, { childList: true });
+  // While paused in "On page" mode, the page rewriting its verse spans (a
+  // label or highlight button clicked) takes the word mark with it: put it
+  // back, without scrolling the page out from under whatever was clicked.
+  let repaintTimer = null;
+  const repaintObserver =
+    mainEl && PAGE_MODE_OK
+      ? new MutationObserver(() => {
+          if (!pageMode || playing || repaintTimer) return;
+          repaintTimer = setTimeout(() => {
+            repaintTimer = null;
+            if (pageMode && !playing && !pageNav) paintPage(true);
+          }, 60);
+        })
+      : null;
+  if (repaintObserver) repaintObserver.observe(mainEl, { childList: true, subtree: true });
 
   stage.addEventListener("click", togglePlay);
   playBtn.addEventListener("click", togglePlay);
@@ -1244,10 +1490,13 @@ async function openRsvpReader() {
     if (!overlay.isConnected) return;
     clearTimer();
     playing = false;
+    clearPagePaint();
     document.removeEventListener("keydown", onKeydown, true);
     document.removeEventListener("fullscreenchange", onFullscreenChange);
     document.removeEventListener("visibilitychange", onVisibility);
     if (pageObserver) pageObserver.disconnect();
+    if (repaintObserver) repaintObserver.disconnect();
+    if (repaintTimer) clearTimeout(repaintTimer);
     if (pageCheck) clearTimeout(pageCheck);
     if (document.fullscreenElement === overlay && document.exitFullscreen) {
       document.exitFullscreen().catch(() => {});
@@ -1272,6 +1521,7 @@ async function openRsvpReader() {
   renderChunk();
   renderStop();
   renderBlink();
+  renderMode();
   renderPlayState();
   render();
   if (isMobile) hint.style.display = "none";
@@ -1279,7 +1529,7 @@ async function openRsvpReader() {
   // Restore the remembered layout. requestFullscreen needs a recent user
   // gesture; the button click that opened us normally still counts, and if
   // not we simply stay in the in-page full layout.
-  if (lsGet(LS_FULL) === "1") setFull(true, false);
+  if (lsGet(LS_FULL) === "1" && !pageMode) setFull(true, false);
   const btn = document.getElementById("bp-rsvp-btn");
   if (btn) btn.setAttribute("aria-pressed", "true");
   modal.focus({ preventScroll: true });

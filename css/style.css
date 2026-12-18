@@ -5237,6 +5237,20 @@ html.bp-suggestions-hidden .bp-suggest-new-link {
   accent-color: var(--accent);
   cursor: pointer;
 }
+.bp-rsvp__slider.bp-rsvp__slider--short {
+  width: 4.5rem;
+}
+.bp-rsvp__slider:disabled {
+  opacity: 0.4;
+  cursor: default;
+}
+.bp-rsvp__blink-value {
+  min-width: 2.4em;
+  font-variant-numeric: tabular-nums;
+}
+.bp-rsvp__blink-value--off {
+  opacity: 0.4;
+}
 .bp-rsvp__speed-value {
   min-width: 4.6em;
   font-variant-numeric: tabular-nums;
@@ -5280,6 +5294,45 @@ html.bp-suggestions-hidden .bp-suggest-new-link {
   background: rgba(91, 127, 214, 0.3);
   background: color-mix(in srgb, var(--accent) 30%, transparent);
   z-index: 2;
+}
+/* "On page" mode: the words are marked in the page's own text (the two
+   ::highlight rules), so the window shrinks to a control bar docked at the
+   bottom, out of the way of the text. The word line survives only for the
+   cards that have no place on the page — chapter headings, "End of …" — and
+   for the closed-eye mark of a blink pause. The mark is a plain light patch,
+   not a color: it has to show on bare text and on a verse highlight in any
+   of the seasonal themes alike (and var() is not dependable inside
+   ::highlight() across browsers, so it could not follow a theme anyway). */
+::highlight(bp-pacer-word) {
+  background-color: rgba(255, 255, 255, 0.3);
+  color: #fff;
+}
+::highlight(bp-pacer-rest) {
+  background-color: rgba(255, 255, 255, 0.12);
+  text-decoration: underline;
+}
+.bp-rsvp-overlay--page {
+  align-items: flex-end;
+  padding-bottom: 0.5rem;
+}
+.bp-rsvp-modal--page .bp-rsvp__guide,
+.bp-rsvp-modal--page .bp-rsvp__context,
+.bp-rsvp-modal--page .bp-rsvp__hint,
+.bp-rsvp-modal--page .bp-rsvp__word:not(.bp-rsvp__word--heading):not(.bp-rsvp__word--blink) {
+  display: none;
+}
+.bp-rsvp-modal--page .bp-rsvp__stage {
+  min-height: 0;
+  padding: 0.35rem 1rem 0.3rem;
+}
+.bp-rsvp-modal--page .bp-rsvp__word {
+  font-size: 1.1rem;
+}
+.bp-rsvp-modal--page .bp-rsvp__word--blink {
+  height: 1.3em;
+}
+.bp-rsvp-modal--page .bp-rsvp__ref {
+  margin-top: 0.1rem;
 }
 .bp-rsvp__hint {
   padding: 0.3rem 1rem 0.75rem;

@@ -1443,7 +1443,7 @@ function wireRsvpButton() {
   btn._bpTooltipWired = true;
   attachIconHoverTooltip(
     btn,
-    "Focus Reader: shows the text one word at a time at a pace you set, starting from the verse in view. Space pauses and shows the whole verse.",
+    "Focus Reader: paces your reading at a speed you set, starting from the verse in view. It shows one word at a time, or marks each word on the page so you can see where you are. Space pauses.",
   );
 }
 
