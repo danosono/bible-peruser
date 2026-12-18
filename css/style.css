@@ -4,8 +4,12 @@
     /* Example ultra-wide rules, adjust as needed */
     font-size: 1.18em;
   }
+  /* 28vw, not 30: the jump box is placed from the left and the Recent /
+     Chapter groups are centered, so nothing but this number keeps the Go
+     button clear of the Recent arrow. At 30vw they overlapped from 3000px
+     to about 3150px once the Chapter select grew to fit "Chapter 150". */
   .bp-header__jump {
-    left: clamp(42rem, 30vw, 64rem) !important;
+    left: clamp(42rem, 28vw, 64rem) !important;
   }
   /* "Best in 4K" hint is pointless once you're already at 4K — hide just the
      text, but keep the container (and the theme-picker trigger inside it)
@@ -4437,6 +4441,16 @@ html.bp-hide-outlines .topic-outline-btn {
   .bp-header__right {
     gap: 0.7em !important;
     right: 1rem !important;
+  }
+}
+
+/* Just above the compact header the full-size title, jump box and centered
+   Recent / Chapter groups do not quite fit on one row: the Go button ran
+   under the Recent arrow from 1789px to about 1850px. A shorter search box
+   until there is room for the full one. */
+@media (min-width: 1789px) and (max-width: 1989px) {
+  .bp-header__jump-input {
+    width: 8.5rem;
   }
 }
 
