@@ -24,6 +24,20 @@ const LS_WPM = "bpRsvpWpm";
 const LS_CHUNK = "bpRsvpChunk";
 const LS_FULL = "bpRsvpFull";
 const LS_STOP = "bpRsvpStopAtEnd";
+const LS_BLINK = "bpRsvpBlink";
+const LS_BLINK_SLOW = "bpRsvpBlinkSlow";
+// Blink pauses. Reading one word at a time holds the eyes open — nobody
+// blinks when a blink costs a word — so the reader makes room for it: about
+// every N seconds of play the word gives way to a closed-eye mark for
+// BLINK_MS — or BLINK_SLOW_MS when the reader picks "Slow", time enough to
+// close the eyes and open them again, which dry eyes ask for. It comes at the end of a phrase (where there is a beat anyway),
+// or is forced once it is BLINK_LATE_FACTOR overdue, so it stays regular
+// enough to be expected. 0 is off.
+const BLINK_OPTIONS = [0, 5, 10, 20];
+const BLINK_DEFAULT = 10;
+const BLINK_MS = 450;
+const BLINK_SLOW_MS = 1500;
+const BLINK_LATE_FACTOR = 1.3;
 // Fixed part of a chapter heading card's dwell (the rest scales with wpm).
 const HEADING_MS = 1400;
 // Chunks longer than this are never merged — a 3-word chunk of long words
@@ -54,7 +68,8 @@ function clamp(n, lo, hi) {
 }
 
 async function getData() {
-  if (typeof window.bpGetBibleData === "function") return window.bpGetBibleData();
+  if (typeof window.bpGetBibleData === "function")
+    return window.bpGetBibleData();
   const response = await fetch("data/bible.json");
   return response.json();
 }
@@ -270,7 +285,8 @@ async function openRsvpReader() {
   if (!books.length) return;
 
   let startPos = detectStartPosition();
-  const isMobile = typeof window.bpIsMobileMode === "function" && window.bpIsMobileMode();
+  const isMobile =
+    typeof window.bpIsMobileMode === "function" && window.bpIsMobileMode();
 
   let wpm = clamp(parseInt(lsGet(LS_WPM), 10) || WPM_DEFAULT, WPM_MIN, WPM_MAX);
   wpm = Math.round(wpm / WPM_STEP) * WPM_STEP;
@@ -278,6 +294,16 @@ async function openRsvpReader() {
   // Default is to stop at the chapter end: the chapter is the unit the
   // reader opened on, and Play continues into the next one anyway.
   let stopAtEnd = lsGet(LS_STOP) !== "0";
+  const savedBlink = parseInt(lsGet(LS_BLINK), 10);
+  let blinkSec = BLINK_OPTIONS.includes(savedBlink)
+    ? savedBlink
+    : BLINK_DEFAULT;
+  // Play time since the last blink pause (or since Play — a pause by the
+  // reader is a chance to blink too), and whether one is showing now.
+  let blinkAcc = 0;
+  let blinking = false;
+  let blinkSlow = lsGet(LS_BLINK_SLOW) === "1";
+  const blinkMs = () => (blinkSlow ? BLINK_SLOW_MS : BLINK_MS);
 
   let bookId = startPos.bookId;
   let chapterNum = startPos.chapterNum;
@@ -388,7 +414,10 @@ async function openRsvpReader() {
   prevChapterBtn.type = "button";
   prevChapterBtn.className = "bp-rsvp__icon-btn";
   prevChapterBtn.title = "Start of chapter, then previous chapter (Shift+←)";
-  prevChapterBtn.setAttribute("aria-label", "Start of chapter, then previous chapter");
+  prevChapterBtn.setAttribute(
+    "aria-label",
+    "Start of chapter, then previous chapter",
+  );
   prevChapterBtn.innerHTML = ICON_PREV_CHAPTER;
   const nextChapterBtn = document.createElement("button");
   nextChapterBtn.type = "button";
@@ -450,7 +479,8 @@ async function openRsvpReader() {
   stopBtn.type = "button";
   stopBtn.className = "bp-rsvp__seg";
   stopBtn.textContent = "Stop";
-  stopBtn.title = "Pause at the end of the chapter; Play continues into the next";
+  stopBtn.title =
+    "Pause at the end of the chapter; Play continues into the next";
   const goOnBtn = document.createElement("button");
   goOnBtn.type = "button";
   goOnBtn.className = "bp-rsvp__seg";
@@ -463,7 +493,49 @@ async function openRsvpReader() {
   stopSegs.append(stopBtn, goOnBtn);
   stopWrap.append(stopCaption, stopSegs);
 
-  controls.append(transport, speedWrap, chunkWrap, stopWrap);
+  const blinkWrap = document.createElement("div");
+  blinkWrap.className = "bp-rsvp__chunk bp-rsvp__blink";
+  blinkWrap.setAttribute("role", "group");
+  blinkWrap.setAttribute("aria-label", "Pause to blink");
+  const blinkCaption = document.createElement("span");
+  blinkCaption.className = "bp-rsvp__caption";
+  blinkCaption.textContent = "Blink";
+  const blinkSegs = document.createElement("span");
+  blinkSegs.className = "bp-rsvp__segs";
+  const blinkBtns = BLINK_OPTIONS.map((sec) => {
+    const b = document.createElement("button");
+    b.type = "button";
+    b.className = "bp-rsvp__seg";
+    b.textContent = sec ? `${sec}s` : "Off";
+    b.title = sec
+      ? `A short pause about every ${sec} seconds, at the end of a phrase, so you can blink`
+      : "No pauses for blinking";
+    b.addEventListener("click", () => setBlink(sec));
+    blinkSegs.appendChild(b);
+    return b;
+  });
+  const blinkLenSegs = document.createElement("span");
+  blinkLenSegs.className = "bp-rsvp__segs";
+  const blinkLenBtns = [
+    ["Quick", false, "A quick blink: about half a second"],
+    [
+      "Slow",
+      true,
+      "Time to close your eyes and open them again: a little over a second",
+    ],
+  ].map(([text, slow, tip]) => {
+    const b = document.createElement("button");
+    b.type = "button";
+    b.className = "bp-rsvp__seg";
+    b.textContent = text;
+    b.title = tip;
+    b.addEventListener("click", () => setBlinkSlow(slow));
+    blinkLenSegs.appendChild(b);
+    return b;
+  });
+  blinkWrap.append(blinkCaption, blinkSegs, blinkLenSegs);
+
+  controls.append(transport, speedWrap, chunkWrap, stopWrap, blinkWrap);
   modal.appendChild(controls);
 
   const hint = document.createElement("div");
@@ -534,13 +606,18 @@ async function openRsvpReader() {
     const base = 60000 / wpm;
     let chapterMs = 0;
     if (!atChapterEnd) {
-      for (let i = idx; i < items.length; i++) chapterMs += dwellFor(items[i], base);
+      for (let i = idx; i < items.length; i++)
+        chapterMs += dwellFor(items[i], base);
     }
     const book = findBook(bookId);
     let bookMs = chapterMs;
     let chaptersLeft = 0;
     if (book) {
-      if (!factorsCache || factorsCache.bookId !== bookId || factorsCache.chunk !== chunk) {
+      if (
+        !factorsCache ||
+        factorsCache.bookId !== bookId ||
+        factorsCache.chunk !== chunk
+      ) {
         const perChapter = new Map();
         for (const c of book.chapters) {
           const its = buildChapterItems(bookId, c, chunk, false);
@@ -554,10 +631,19 @@ async function openRsvpReader() {
       for (const c of book.chapters) {
         if (c.number <= chapterNum) continue;
         chaptersLeft++;
-        bookMs += (factorsCache.perChapter.get(c.number) || 0) * base + HEADING_MS + base;
+        bookMs +=
+          (factorsCache.perChapter.get(c.number) || 0) * base +
+          HEADING_MS +
+          base;
       }
     }
-    return { chapterMs, bookMs, chaptersLeft };
+    // Blink pauses add their share (one per blinkSec of play).
+    const blinkFactor = blinkSec ? 1 + blinkMs() / (blinkSec * 1000) : 1;
+    return {
+      chapterMs: chapterMs * blinkFactor,
+      bookMs: bookMs * blinkFactor,
+      chaptersLeft,
+    };
   }
 
   // ── Rendering ──
@@ -632,7 +718,8 @@ async function openRsvpReader() {
       after.textContent = item.text.slice(p + 1);
       refEl.textContent = `${label} ${chapterNum}:${item.verseN}`;
     }
-    const pct = items.length > 1 ? Math.round((idx / (items.length - 1)) * 100) : 0;
+    const pct =
+      items.length > 1 ? Math.round((idx / (items.length - 1)) * 100) : 0;
     progressFill.style.width = `${pct}%`;
     progress.setAttribute("aria-valuenow", String(pct));
     progress.title = `${label} ${chapterNum}: ${pct}% through the chapter`;
@@ -664,6 +751,33 @@ async function openRsvpReader() {
     goOnBtn.classList.toggle("active", !stopAtEnd);
     goOnBtn.setAttribute("aria-pressed", stopAtEnd ? "false" : "true");
   }
+  function renderBlink() {
+    blinkBtns.forEach((b, i) => {
+      const on = BLINK_OPTIONS[i] === blinkSec;
+      b.classList.toggle("active", on);
+      b.setAttribute("aria-pressed", on ? "true" : "false");
+    });
+    // Quick / Slow has nothing to act on while blink pauses are off.
+    blinkLenBtns.forEach((b, i) => {
+      const on = (i === 1) === blinkSlow;
+      b.classList.toggle("active", on && blinkSec > 0);
+      b.setAttribute("aria-pressed", on ? "true" : "false");
+      b.disabled = blinkSec === 0;
+    });
+  }
+  function setBlinkSlow(slow) {
+    blinkSlow = !!slow;
+    lsSet(LS_BLINK_SLOW, blinkSlow ? "1" : "0");
+    renderBlink();
+    if (!playing) renderTime();
+  }
+  function setBlink(sec) {
+    blinkSec = BLINK_OPTIONS.includes(sec) ? sec : 0;
+    lsSet(LS_BLINK, blinkSec);
+    blinkAcc = 0;
+    renderBlink();
+    if (!playing) renderTime();
+  }
   function setStopAtEnd(on) {
     stopAtEnd = !!on;
     lsSet(LS_STOP, stopAtEnd ? "1" : "0");
@@ -689,6 +803,25 @@ async function openRsvpReader() {
   function clearTimer() {
     if (timer) clearTimeout(timer);
     timer = null;
+    // Anything that cancels the timer (pause, a verse step, a speed change)
+    // also ends a blink pause in progress.
+    if (blinking) {
+      blinking = false;
+      wordEl.classList.remove("bp-rsvp__word--blink");
+    }
+  }
+  // True when the item just shown should be followed by a blink pause.
+  function blinkDue(item) {
+    if (!blinkSec || !item) return false;
+    const due = blinkSec * 1000;
+    if (blinkAcc < due) return false;
+    // The chapter-end card is a rest of its own.
+    if (stopAtEnd && idx + 1 >= items.length) return false;
+    return (
+      PHRASE_END_RE.test(item.text) ||
+      item.lastInVerse ||
+      blinkAcc >= due * BLINK_LATE_FACTOR
+    );
   }
   function schedule() {
     clearTimer();
@@ -700,11 +833,26 @@ async function openRsvpReader() {
       ms *= 1 + 0.8 * (rampLeft / RAMP_ITEMS);
       rampLeft--;
     }
+    // A chapter heading card is long enough to blink through.
+    blinkAcc = item.heading ? 0 : blinkAcc + ms;
     timer = setTimeout(step, ms);
   }
   function step() {
     timer = null;
     if (!playing) return;
+    if (blinkDue(items[idx])) {
+      blinking = true;
+      blinkAcc = 0;
+      wordEl.classList.add("bp-rsvp__word--blink");
+      timer = setTimeout(() => {
+        blinking = false;
+        wordEl.classList.remove("bp-rsvp__word--blink");
+        // After eyes-closed time, ease back in like after Play.
+        if (blinkSlow) rampLeft = Math.max(rampLeft, 3);
+        step();
+      }, blinkMs());
+      return;
+    }
     if (idx + 1 < items.length) {
       idx++;
       render();
@@ -741,6 +889,7 @@ async function openRsvpReader() {
     renderPlayState();
     if (playing) {
       rampLeft = RAMP_ITEMS;
+      blinkAcc = 0;
       render();
       schedule();
     } else {
@@ -807,7 +956,9 @@ async function openRsvpReader() {
       } else {
         const prev = neighbourChapter(-1);
         if (prev && loadChapter(prev, false)) {
-          idx = items.length ? firstIdxOfVerse(items[items.length - 1].verseN) : 0;
+          idx = items.length
+            ? firstIdxOfVerse(items[items.length - 1].verseN)
+            : 0;
         } else {
           idx = 0;
         }
@@ -829,7 +980,8 @@ async function openRsvpReader() {
     let i = -1;
     if (cur) {
       i = items.findIndex(
-        (it, j) => j > idx && !it.heading && (cur.heading || it.verseN !== cur.verseN),
+        (it, j) =>
+          j > idx && !it.heading && (cur.heading || it.verseN !== cur.verseN),
       );
     }
     if (i >= 0) {
@@ -874,10 +1026,13 @@ async function openRsvpReader() {
         items.findIndex((it) => !it.heading),
       );
       const cur = items[idx];
-      const inFirstVerse = !!cur && !cur.heading && cur.verseN === items[first].verseN;
+      const inFirstVerse =
+        !!cur && !cur.heading && cur.verseN === items[first].verseN;
       const atStart =
         idx <= first ||
-        (playing && inFirstVerse && now - lastChapterRewindAt < CHAPTER_REWIND_GRACE_MS);
+        (playing &&
+          inFirstVerse &&
+          now - lastChapterRewindAt < CHAPTER_REWIND_GRACE_MS);
       if (!atStart) {
         idx = first;
       } else {
@@ -926,7 +1081,10 @@ async function openRsvpReader() {
       if (overlay.requestFullscreen && !document.fullscreenElement) {
         overlay.requestFullscreen().catch(() => {});
       }
-    } else if (document.fullscreenElement === overlay && document.exitFullscreen) {
+    } else if (
+      document.fullscreenElement === overlay &&
+      document.exitFullscreen
+    ) {
       document.exitFullscreen().catch(() => {});
     }
     modal.focus({ preventScroll: true });
@@ -947,7 +1105,10 @@ async function openRsvpReader() {
     if (
       t &&
       t !== speedSlider &&
-      (t.tagName === "INPUT" || t.tagName === "TEXTAREA" || t.tagName === "SELECT" || t.isContentEditable)
+      (t.tagName === "INPUT" ||
+        t.tagName === "TEXTAREA" ||
+        t.tagName === "SELECT" ||
+        t.isContentEditable)
     ) {
       return;
     }
@@ -1038,7 +1199,10 @@ async function openRsvpReader() {
       }
       pagePos = now;
       const pos = detectStartPosition();
-      if (!loadChapter({ bookId: pos.bookId, chapterNum: pos.chapterNum }, false)) return;
+      if (
+        !loadChapter({ bookId: pos.bookId, chapterNum: pos.chapterNum }, false)
+      )
+        return;
       clearTimer();
       playing = false;
       finished = false;
@@ -1061,7 +1225,9 @@ async function openRsvpReader() {
   nextChapterBtn.addEventListener("click", nextChapter);
   fullBtn.addEventListener("click", () => setFull(!isFull()));
   closeBtn.addEventListener("click", () => close());
-  speedSlider.addEventListener("input", () => setWpm(parseInt(speedSlider.value, 10)));
+  speedSlider.addEventListener("input", () =>
+    setWpm(parseInt(speedSlider.value, 10)),
+  );
   // Buttons hand focus back to the window after a click, so Space keeps
   // meaning play/pause instead of re-firing whichever button was last hit.
   controls.addEventListener("click", (e) => {
@@ -1086,7 +1252,9 @@ async function openRsvpReader() {
     if (document.fullscreenElement === overlay && document.exitFullscreen) {
       document.exitFullscreen().catch(() => {});
     }
-    const cur = finished ? { bookId, chapterNum, verseN: 1 } : currentPosition();
+    const cur = finished
+      ? { bookId, chapterNum, verseN: 1 }
+      : currentPosition();
     overlay.remove();
     openReader = null;
     const btn = document.getElementById("bp-rsvp-btn");
@@ -1103,6 +1271,7 @@ async function openRsvpReader() {
   renderSpeed();
   renderChunk();
   renderStop();
+  renderBlink();
   renderPlayState();
   render();
   if (isMobile) hint.style.display = "none";

@@ -5119,6 +5119,28 @@ html.bp-suggestions-hidden .bp-suggest-new-link {
   font-size: clamp(1.4rem, 4vw, 2.2rem);
   color: var(--text-secondary);
 }
+/* Blink pause (see BLINK_* in js/bp-rsvp.js): the word steps aside for a
+   closed eye — a lid line drawn with a border, on the focal point — so the
+   reader knows this beat is theirs to blink in. The word keeps its box
+   (visibility, not display), so nothing in the window moves. */
+.bp-rsvp__word--blink {
+  position: relative;
+}
+.bp-rsvp__word--blink > * {
+  visibility: hidden;
+}
+.bp-rsvp__word--blink::after {
+  content: "";
+  position: absolute;
+  left: 50%;
+  top: 50%;
+  width: 0.9em;
+  height: 0.28em;
+  transform: translate(-50%, -70%);
+  border-bottom: 0.07em solid var(--text-tertiary);
+  border-radius: 0 0 50% 50% / 0 0 100% 100%;
+  opacity: 0.8;
+}
 .bp-rsvp__word--heading .bp-rsvp__pivot {
   color: inherit;
 }
@@ -5244,7 +5266,11 @@ html.bp-suggestions-hidden .bp-suggest-new-link {
 .bp-rsvp__seg:last-child {
   border-radius: 0 4px 4px 0;
 }
-.bp-rsvp__seg:hover {
+.bp-rsvp__seg:disabled {
+  opacity: 0.4;
+  cursor: default;
+}
+.bp-rsvp__seg:hover:not(:disabled) {
   color: var(--text-main);
   z-index: 1;
 }
